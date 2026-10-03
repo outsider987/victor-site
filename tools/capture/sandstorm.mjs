@@ -8,7 +8,7 @@ for (const [t, opts, pt] of [
 ]) {
   const c = await browser.newContext({ ...opts, locale: 'zh-TW' });
   const p = await c.newPage();
-  await p.goto('https://sandstorm-god.courage-mazu.workers.dev/', { waitUntil: 'networkidle', timeout: 45000 });
+  await p.goto('https://sandstorm-god.outsider987.workers.dev/', { waitUntil: 'networkidle', timeout: 45000 });
   await p.waitForTimeout(3000);
   if (t === 'm') await p.touchscreen.tap(pt[0], pt[1]); else await p.mouse.click(pt[0], pt[1]);
   await p.waitForTimeout(4500);

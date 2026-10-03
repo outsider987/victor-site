@@ -84,7 +84,7 @@ export const works: Work[] = [
       { src: 'works/vote/mayor.webp', alt: { en: '2022 mayor election replay with 3D ballot stacks, close races and Taipei vote board', zh: '2022 縣市長開票重播：3D 選票紙堆、拉鋸戰與臺北市計票板' } },
       { src: 'works/vote/council.webp', alt: { en: '2022 council election replay with decided seat totals and Taipei district vote board', zh: '2022 議員開票重播：全國席次與臺北市選區計票板' } },
     ],
-    link: { href: 'https://vote.courage-mazu.workers.dev/?source=replay', label: { en: 'View the replay', zh: '觀看重播' } },
+    link: { href: 'https://vote.outsider987.workers.dev/?source=replay', label: { en: 'View the replay', zh: '觀看重播' } },
     note: { en: 'Independent site, not affiliated with the CEC. Screens show the 2022 replay: official final results with simulated in-progress votes.', zh: '本站不是中選會官方網站。畫面為 2022 重播：最終結果取自中選會，中途票數為模擬資料。' },
   },
   {
@@ -155,7 +155,7 @@ export const works: Work[] = [
       { src: 'works/sandstorm/board.webp', alt: { en: 'Sandstorm God reels with jackpot meters and two original characters', zh: '沙暴之神盤面，含 JP 與兩位原創角色' } },
       { src: 'works/sandstorm/title.webp', alt: { en: 'Sandstorm God title screen', zh: '沙暴之神標題畫面' } },
     ],
-    link: { href: 'https://sandstorm-god.courage-mazu.workers.dev', label: { en: 'Play it', zh: '試玩' } },
+    link: { href: 'https://sandstorm-god.outsider987.workers.dev', label: { en: 'Play it', zh: '試玩' } },
     note: { en: 'Rules follow a published commercial game spec; the name, art and audio are original.', zh: '玩法規則依公開的商業遊戲規格實作；名稱、美術與音效皆為原創。' },
   },
   {
