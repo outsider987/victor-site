@@ -15,7 +15,8 @@ const PULL = 0.36; // rope per pixel scrolled
 type Spot = { x: number; y: number };
 type Leap = { to: () => Spot; takes: number; midair: boolean }; // to: asked every frame, for the page moves under him
 
-export function buddy(sheets: HTMLElement[]) {
+/** telling: whether he is telling a story at the moment (story.ts). */
+export function buddy(sheets: HTMLElement[], telling: () => boolean) {
   const phone = matchMedia('(max-width: 760px)');
   const all = [...Object.values(jobs), bye];
   const gather = (where: 'back' | 'front' | 'head') => all.map((job, i) => (job[where] ? `<g data-p="${where}${i}" style="display:none">${job[where]}</g>` : '')).join('');
@@ -86,6 +87,7 @@ export function buddy(sheets: HTMLElement[]) {
   let wanted = 0; // the rope runs after the page, so a jump of the wheel stays smooth
   let effort = 0;
   let relaxed = 1;
+  let talk = 0;
 
   /** Where the next work, or the end of the works, covers this one. */
   const covered = (i: number) => (i + 1 < sheets.length ? sheets[i + 1].getBoundingClientRect().top : sheets[i].parentElement!.getBoundingClientRect().bottom);
@@ -154,6 +156,9 @@ export function buddy(sheets: HTMLElement[]) {
     const calm = relaxed;
     p.rx = mix(p.rx, 31, calm); p.ry = mix(p.ry, -72, calm); p.ly = mix(p.ly, -128, calm);
     p.hy = mix(p.hy, -61.5 + Math.sin(t * 1.8) * 0.8, calm); p.lean = mix(p.lean, Math.sin(t * 0.7) * 1.6, calm); p.tilt += calm * Math.sin(t * 0.55) * 4;
+    // A story: his mouth goes, and the free hand tells along.
+    p.rx = mix(p.rx, 47 + Math.sin(t * 2.3) * 7, talk); p.ry = mix(p.ry, -98 + Math.sin(t * 3.1) * 13, talk);
+    p.open = mix(p.open, Math.abs(Math.sin(t * 6.1)) * (0.4 + 0.25 * Math.sin(t * 1.7)), talk);
     return p;
   }
   // ---- one frame
@@ -191,6 +196,8 @@ export function buddy(sheets: HTMLElement[]) {
     rope += run;
     effort += (clamp(Math.abs(run) / dt / 420) - effort) * (1 - Math.exp(-dt * 7));
     relaxed += ((still > 0.9 ? 1 : 0) - relaxed) * (1 - Math.exp(-dt * (still > 0.9 ? 4 : 14)));
+
+    talk += ((telling() ? relaxed : 0) - talk) * (1 - Math.exp(-dt * 6));
 
     // Getting around
     let pose: Pose;

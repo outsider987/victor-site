@@ -114,19 +114,20 @@ function toolSection() {
 }
 
 function experienceSection() {
-  const jobs = experience.jobs.map((j) => `
+  const jobs = experience.jobs.map((j, i) => `
         <li class="job${j.months < 12 ? ' job--short' : ''}" style="--months:${j.months};--color:${j.color}">
-          <span class="job__bar" aria-hidden="true"></span>
-          <div class="job__text"><h3>${esc(j.org)}</h3><p>${t(j.role)}</p><p>${esc(j.when)}</p></div>
+          <button type="button" class="job__bar" aria-labelledby="job-${i}" disabled></button>
+          <div class="job__text"><h3 id="job-${i}">${esc(j.org)}</h3><p>${t(j.role)}</p><p>${esc(j.when)}</p></div>
+          <p class="job__story">${t(j.story)}</p>
         </li>`).join('');
-  return `<section class="plain" id="experience" aria-labelledby="experience-title">
+  return `<section class="plain" id="experience" style="--jobs:${experience.jobs.length}" aria-labelledby="experience-title"><div class="hold">
       <h2 id="experience-title">${t(experience.title)}</h2>
       <div class="path">${me('flask')}${me('crt')}${me('walk')}</div>
       <ol class="jobs" data-seen>${jobs}
       </ol>
       <p class="also">${t(experience.education)}</p>
       <p class="also">${t(experience.languages)}</p>
-    </section>`;
+    </div></section>`;
 }
 
 export function renderBody() {

@@ -38,6 +38,7 @@ A senior full-stack engineer (8+ years, since 2018) whose work spans real-time o
 - **Not featured:** the comics site (scrapes copyrighted content). Matchbook and HoldBook were offered and not selected this round.
 - **Little text (user, 2026-12-26):** don't put every fact on the screen; that is what makes a page smell of AI. Show the product, a drawing or a logo instead. Nothing showy.
 - **Each work answers three things (user, 2026-12-26):** what it is for, what Victor did on it, and the tech, as logos. One or two plain sentences, no more.
+- **The little man tells the story of each job (user, 2026-12-26):** in wide windows the experience section holds still and he tells one job per stretch of scrolling; small windows and reduced motion have the stories as text. Stories are in Victor's voice and say only what the résumé says. The user also wants his years as a career soldier there, with a drawing; the facts must come from him.
 - **CypherLab and Mediconcen are drawn animations (user, 2026-12-26):** `tools/capture/scenes`, made-up data, only what the public résumé already says. No screenshots of either product on the page.
 - **BetCorgi was a team project:** by its git log Victor did the screens of several games (Blackjack, Stairs, Space Dice, Ring, Tower, Cryptos) and the deposit dialogs. Never say he made all of it. The line says only that he worked on some of the games: no list of games, no Go server (user, 2026-12-26).
 - **AI collaboration section (user's explicit request):** how Victor runs projects with AI agents must be on the site.

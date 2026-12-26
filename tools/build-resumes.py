@@ -65,7 +65,7 @@ OPENCV = "Built image-processing features in <b>C++/OpenCV</b> and gave legacy d
 
 PROJECTS = {
     "3ccash": ("Electronics buyback store", "https://3ccash.com", "built the site, the admin console and a LINE bot that asks about the item before the owner makes an offer. Nuxt, Cloudflare Workers, D1."),
-    "vote": ("Taiwan local elections in 3D", "https://vote.outsider987.workers.dev/?source=replay", "a map that replays the 2022 count, and the program that collects the counts. TypeScript, three.js, Node.js, Cloudflare."),
+    "vote": ("Taiwan local elections in 3D", "https://vote.outsider987.workers.dev/", "a map of the 2022 and 2026 results, the program that collects the counts, and an MCP server that lets Claude answer questions about them. TypeScript, three.js, Cloudflare Workers."),
     "xiyou": ("Journey to the West slot game", "https://xiyou-demo.outsider987.workers.dev/", "a playable demo; made the art, the math and the Go server. TypeScript, Go, PostgreSQL."),
 }
 
@@ -83,7 +83,7 @@ AGENTS_FULL = [
 
 FRONTEND = "React, TypeScript, TanStack Query, Next.js, Vue, Nuxt, SSR, SEO, WebSocket"
 BACKEND = "Node.js, NestJS, Express, Go, gRPC, REST APIs, NATS JetStream"
-AI = "Claude Code (hooks, skills, MCP), Codex, Cursor, Vertex AI (Gemini), structured outputs, prompt evaluation"
+AI = "Claude Code (hooks, skills), MCP servers, Codex, Cursor, Vertex AI (Gemini), structured outputs, prompt evaluation"
 DATA = "PostgreSQL, MySQL, Redis, ClickHouse, MongoDB"
 CLOUD = "AWS, GCP, Docker, Kubernetes, microservices, event-driven architecture, CI/CD, Linux, Nginx"
 
@@ -154,7 +154,7 @@ RESUMES = {
             "TypeScript, React, Go, gRPC, NATS JetStream, WebSocket, PostgreSQL, Redis, ClickHouse, Claude Code, Linear",
             ["pipeline", "guard", "schema", "replay", "workflows", "split"],
             "Google Vertex AI (Gemini), TypeScript, NestJS, React, Go, GCP, PostgreSQL, MySQL, Redis, AWS, Docker, Kubernetes"),
-        "projects": ["3ccash", "vote", "xiyou"],
+        "projects": ["vote", "3ccash", "xiyou"],
         "agents": AGENTS_FULL, "agents_first": True,
         "skills": [("AI", AI), ("Backend", BACKEND), ("Frontend", FRONTEND), ("Data", DATA), ("Cloud and Architecture", CLOUD)],
     },

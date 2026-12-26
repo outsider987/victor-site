@@ -151,18 +151,39 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .tools li { display: grid; justify-items: center; gap: 12px; font-size: 15px; color: var(--ink-2); text-align: center; }
 .tools svg { width: 42px; height: 42px; fill: var(--ink); }
 
-/* Time at each job, drawn to scale. Short stays carry their label above the bar. */
 /* Chemistry student, image processing, then on his way: standing on the bar below. */
 .path { position: relative; height: 216px; }
 .path .me { position: absolute; bottom: -3px; --h: 158px; }
 .me--flask { left: 0; } .me--crt { left: 15%; } .path .me--walk { left: 62%; }
-.jobs { margin-top: 0; display: flex; gap: 4px; }
-.job { position: relative; flex: var(--months) 1 0; min-width: 0; }
-.job__bar { display: block; height: 56px; background: var(--color); transform-origin: 0 50%; }
-.job__text { margin-top: 14px; }
+/* Time at each job, drawn to scale. */
+.jobs { display: grid; gap: 26px; }
+.job__bar { display: block; width: calc(var(--months) / 48 * 100%); height: 26px; background: var(--color); transform-origin: 0 50%; }
+.job__text { margin-top: 10px; }
 .job__text p { font-size: 17px; color: var(--ink-2); }
-.job--short .job__text { position: absolute; bottom: calc(100% + 14px); left: 0; margin: 0; white-space: nowrap; }
-.job--short:last-child .job__text { left: auto; right: 0; text-align: right; }
+.job__story { margin-top: 8px; max-width: 34em; text-wrap: pretty; }
+@media (min-width: 761px) and (min-height: 640px) {
+  /* The section holds still: all on one line, short stays with their label above the bar, and he tells the stories (story.ts). */
+  .has-buddy #experience { height: calc(100svh * (1 + 0.45 * var(--jobs))); padding-top: 0; }
+  .has-buddy .hold { position: sticky; top: 0; height: 100svh; padding-top: clamp(64px, 11vh, 150px); }
+  .has-buddy .jobs { display: flex; gap: 4px; }
+  .has-buddy .job { position: relative; flex: var(--months) 1 0; min-width: 0; }
+  .has-buddy .job__bar { width: 100%; height: 56px; }
+  .has-buddy .jobs:has(.is-told) .job:not(.is-told) .job__bar { opacity: 0.3; }
+  .has-buddy .jobs .job .job__bar:is(:hover, :focus-visible) { opacity: 1; }
+  .has-buddy .job__text { margin-top: 14px; }
+  .has-buddy .job--short .job__text { position: absolute; bottom: calc(100% + 14px); left: 0; margin: 0; white-space: nowrap; }
+  .has-buddy .job--short:last-child .job__text { left: auto; right: 0; text-align: right; }
+  .has-buddy .job__story {
+    position: fixed; z-index: 4; right: calc(var(--strip) + 4px); bottom: 28px; width: 392px; margin: 0; padding: 16px 20px 18px;
+    border: 3px solid var(--ink); border-radius: 22px; background: #fff; font-size: 18px; line-height: 1.5;
+    opacity: 0; transform: translateX(12px) scale(0.94); transform-origin: 100% 60%; pointer-events: none; transition: opacity 0.2s, transform 0.35s var(--ease);
+  }
+  .has-buddy .job__story::after {
+    content: ''; position: absolute; right: -11px; bottom: 44px; width: 16px; height: 16px; background: #fff;
+    border: solid var(--ink); border-width: 3px 3px 0 0; transform: rotate(45deg);
+  }
+  .has-buddy .is-told .job__story { opacity: 1; transform: none; }
+}
 .also { color: var(--ink-2); font-size: 17px; }
 .jobs + .also { margin-top: 44px; }
 
@@ -205,11 +226,13 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   @keyframes open { from { background: #cfd4d6; } }
   @keyframes refuse { 0%, 30% { background: #cfd4d6; } 35%, 85% { background: var(--no); } }
 
+  .job__bar { transition: transform 0.9s var(--ease), opacity 0.3s; }
+  .job:nth-child(2) .job__bar { transition-delay: 0.25s, 0s; }
+  .job:nth-child(3) .job__bar { transition-delay: 0.4s, 0s; }
+  .job:nth-child(4) .job__bar { transition-delay: 0.75s, 0s; }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 640px) {
   .js .jobs:not(.is-seen) .job__bar { transform: scaleX(0); }
-  .job__bar { transition: transform 0.9s var(--ease); }
-  .job:nth-child(2) .job__bar { transition-delay: 0.25s; }
-  .job:nth-child(3) .job__bar { transition-delay: 0.4s; }
-  .job:nth-child(4) .job__bar { transition-delay: 0.75s; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -250,7 +273,4 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .tools { margin-top: 48px; grid-template-columns: repeat(4, 1fr); gap: 30px 8px; font-size: 13px; }
   .tools li { font-size: 13px; gap: 9px; }
   .tools svg { width: 34px; height: 34px; }
-  .jobs { margin-top: 0; display: grid; gap: 26px; }
-  .job__bar { width: calc(var(--months) / 48 * 100%); height: 26px; }
-  .job__text, .job--short .job__text, .job--short:last-child .job__text { position: static; margin-top: 10px; text-align: left; }
 }
