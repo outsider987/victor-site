@@ -128,7 +128,7 @@ function board_(t) {
 const TICK = '<span class="tick"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg></span>';
 const AI = 10.6, S = [0.4, 4.6, 6.9, 9.1, 12].map((x) => AI + x), OUT = AI + 17.2, END = OUT + 1.6, TEST = S[4];
 const steps = [
-  ['Linear', say('People and agents swap tasks here, in plain words', '人和 agent 在這裡交接任務，話要講白')],
+  ['Linear', say('People and agents trade tasks and notes here', '人和 agent 在這裡交換任務和資訊')],
   [say('Spec', '規格'), say('A person approves it first', '人先核准，才往下做')],
   [say('Code', '程式'), say('Agents follow one set of skills', 'agent 照同一套 skills 寫')],
   ['Hooks', say('Stop a wrong move before it happens', '做錯之前先擋下來')],

@@ -143,7 +143,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .gate { position: relative; padding: 22px 12px 0 0; margin-left: 84px; }
 .gate + .gate { margin-left: clamp(8px, 4.6vw - 40px, 40px); }
 .gate::before { content: ''; position: absolute; left: -14px; top: -63px; width: 5px; height: 80px; background: var(--ok); }
-.gate p { margin-top: 6px; font-size: 17px; line-height: 1.35; color: var(--ink-2); text-wrap: balance; }
+.gate p { margin-top: 6px; font-size: 17px; line-height: 1.35; color: var(--ink-2); text-wrap: balance; word-break: keep-all; overflow-wrap: anywhere; }
 
 .desk { position: absolute; right: var(--gutter); top: clamp(48px, 7vh, 90px); display: flex; align-items: flex-end; gap: 18px; }
 .me--sleep { --h: 132px; } .me--mug { --h: 56px; } .me--plant { --h: 84px; }

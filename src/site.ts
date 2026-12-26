@@ -46,7 +46,7 @@ export const works: Work[] = [
     id: 'cypherlab',
     name: 'CypherLab',
     line: { en: 'Back office for live sports betting. Odds move with the match, and closing a market takes a second person.', zh: '體育博彩的營運後台。賠率跟著比賽跳，要關盤得有第二個人同意。' },
-    mine: { en: 'I built the React console and worked on the Go services. The team works with AI agents: tasks go through Linear in plain words, and hooks stop a wrong move.', zh: '我做 React 操作畫面，也寫後面的 Go 服務。團隊用 AI agent 開發：任務在 Linear 交接，話講白；做錯之前有 hooks 擋著。' },
+    mine: { en: 'I built the React console and worked on the Go services. The team works with AI agents: tasks go through Linear, and hooks stop a wrong move.', zh: '我做 React 操作畫面，也寫後面的 Go 服務。團隊用 AI agent 開發：任務在 Linear 交接，做錯之前有 hooks 擋著。' },
     stack: ['React', 'TypeScript', 'Go', 'NATS', 'PostgreSQL', 'ClickHouse', 'Kubernetes', 'Claude Code', 'Linear'],
     note: drawn, drawn: true,
     ground: '#2b2f31', dark: true, size: [1600, 1000], focus: '37%',
@@ -108,15 +108,16 @@ export const works: Work[] = [
   },
 ];
 
+// The \u200b marks are where a Chinese line may break.
 export const agents = {
   title: { en: 'How I work with AI agents', zh: '我怎麼用 AI agent' } as L,
   secret: '.env',
   gates: [
-    { name: 'Hooks', line: { en: 'Passwords stay unreadable', zh: '讀不到密碼和金鑰' } as L },
-    { name: 'Skills', line: { en: 'Every new API is made the same way', zh: '新的 API 都照同一套做' } as L },
-    { name: 'Review', line: { en: 'A second model reads the code', zh: '換一個模型審程式' } as L },
-    { name: 'Tests', line: { en: 'End to end, before I accept it', zh: '端到端測試過了才收' } as L },
-    { name: 'Linear', line: { en: 'Plain words, for the next agent', zh: '話講白，下一個 agent 好接手' } as L },
+    { name: 'Hooks', line: { en: 'Passwords stay unreadable', zh: '讀不到\u200b密碼和金鑰' } as L },
+    { name: 'Skills', line: { en: 'Every new API is made the same way', zh: '新的 API \u200b都照同一套做' } as L },
+    { name: 'Review', line: { en: 'A second model reads the code', zh: '換一個模型\u200b審程式' } as L },
+    { name: 'Tests', line: { en: 'End to end, before I accept it', zh: '端到端測試\u200b過了才收' } as L },
+    { name: 'Linear', line: { en: 'People and agents swap tasks here', zh: '人和 agent \u200b在這裡交換\u200b任務和資訊' } as L },
   ],
 };
 
