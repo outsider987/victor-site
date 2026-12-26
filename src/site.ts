@@ -83,7 +83,7 @@ export const works: Work[] = [
   {
     id: 'xiyou',
     name: '西遊傳奇',
-    line: { en: 'Slot game: new art, math and Go server on an existing client', zh: '老虎機：沿用現成的客戶端，重做美術、數值和 Go 伺服器' },
+    line: { en: 'Slot game. I made the art, the math and the Go server', zh: '老虎機，美術、數值和 Go 伺服器都是自己做的' },
     link: 'https://xiyou-demo.outsider987.workers.dev/',
     ground: '#4a1518', dark: true,
     image: 'works/xiyou/poster.webp', size: [1600, 900], clip: 'works/xiyou/clip.mp4', phone: 'works/xiyou/phone.webp', focus: '4%',

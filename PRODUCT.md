@@ -38,7 +38,7 @@ A senior full-stack engineer (8+ years, since 2018) whose work spans real-time o
 - **Not featured:** the comics site (scrapes copyrighted content). Matchbook and HoldBook were offered and not selected this round.
 - **Little text (user, 2026-12-26):** don't put every fact on the screen; that is what makes a page smell of AI. Show the product, a drawing or a logo instead. One line per work. Nothing showy.
 - **AI collaboration section (user's explicit request):** how Victor runs projects with AI agents must be on the site.
-- **西遊傳奇 runs on an existing vendor's client.** Say what was made (art, math, Go server); never say the whole game was.
+- **西遊傳奇:** the line names what Victor made: the art, the math and the Go server. Nothing more (user, 2026-12-26).
 - **No generated demo videos:** the three old MP4s in git history were AI-made, with garbled interface text. Recordings come from the real products (`tools/capture/clips.py`).
 - **Confidentiality:** CypherLab and Mediconcen are shown only through sanitized or already-approved screenshots and videos. No tenant or operator identities, wager or exposure data, pricing or settlement logic, patient or claim data, internal hosts, or production topology.
 - **Resilience:** everything reads without JavaScript or motion.
@@ -54,7 +54,7 @@ A senior full-stack engineer (8+ years, since 2018) whose work spans real-time o
 - **Live sites:** `3ccash.com`, `admin.3ccash.com`, `courage-mazu.com`, `xiyou-demo.outsider987.workers.dev`, `casino-ail.pages.dev`.
 - **Screens and video:** prior portfolio assets in `~/github/victor_resume/public/projects/` (CypherLab markets board and audit, Mediconcen OCR claims workbench and clinic portal) and `public/projects/*/*.mp4` in the old site (CypherLab market and odds demos, Mediconcen workflow demo); fresh captures of the live sites.
 - **Election project:** `~/github/vote` contains the 3D results site, 2022 replay data, the poller and Cloudflare publishing scripts; `vote.outsider987.workers.dev/?source=replay` is the public replay. The 2026 count has not happened yet.
-- **Project facts:** thunder-court-xiyou README (existing client, replaced art, own TypeScript math engine and Go server); BetCorgi README (Nuxt + Go Socket.IO, 20 games, server-authoritative settlement, virtual points only); 3ccash AGENTS.md (Nuxt SSR in Durable Objects, D1, Pages admin, LINE webhook); temple AGENTS.md (Nuxt 4 on Workers, D1, R2, LINE Login, shop, fund, calendar, admin).
+- **Project facts:** thunder-court-xiyou README (art, TypeScript math engine, Go server); BetCorgi README (Nuxt + Go Socket.IO, 20 games, server-authoritative settlement, virtual points only); 3ccash AGENTS.md (Nuxt SSR in Durable Objects, D1, Pages admin, LINE webhook); temple AGENTS.md (Nuxt 4 on Workers, D1, R2, LINE Login, shop, fund, calendar, admin).
 - **AI method evidence:** `~/cypherlab/sportsbook-skills` (one skill set installable into Claude, Codex, or any agent), `~/cypherlab/backoffice-e2e-agent-harness` (Claude Code + MCP Playwright against a live environment, human-gated tickets), `~/cypherlab/backoffice-specs` (spec → plan → tasks gates), workspace `CLAUDE.md` operating rules, `AGENTS.md` project maps in client repos.
 - **Absent, never fabricate:** testimonials, client quotes, traffic or revenue figures, user counts, performance claims beyond what READMEs state.
 
