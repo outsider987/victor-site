@@ -1,15 +1,15 @@
 <!doctype html><meta charset="utf-8"><title>CypherLab, drawn</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=block">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=block">
 <style>
 * { box-sizing: border-box; margin: 0; }
 body { width: 1280px; height: 800px; overflow: hidden; background: #0f1011; color: #f1f2f0; font: 400 19px/1.3 Inter, 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
-header { display: flex; align-items: center; justify-content: center; gap: 34px; height: 128px; border-bottom: 1px solid #2a2c2e; font-size: 27px; font-weight: 600; }
+header { display: flex; align-items: center; justify-content: center; gap: 34px; height: 112px; border-bottom: 1px solid #2a2c2e; font-size: 27px; font-weight: 600; }
 header b { min-width: 250px; font-weight: 600; } header b:first-child { text-align: right; }
 .score { padding: 6px 22px; border-radius: 6px; font-size: 46px; font-weight: 700; letter-spacing: .02em; }
-#clock { position: absolute; left: 40px; top: 50px; font-size: 22px; color: #ff7a6b; }
-main { display: grid; grid-template-columns: 1fr 392px; height: 672px; }
-.board { padding: 22px 28px 0 40px; }
-.row { display: grid; grid-template-columns: 1fr 112px 112px 112px 134px; align-items: center; height: 94px; border-bottom: 1px solid #242628; font-size: 22px; }
+#clock { position: absolute; left: 40px; top: 42px; font-size: 22px; color: #ff7a6b; }
+main { display: grid; grid-template-columns: 1fr 392px; height: 632px; }
+.board { padding: 12px 28px 0 40px; }
+.row { display: grid; grid-template-columns: 1fr 112px 112px 112px 134px; align-items: center; height: 90px; border-bottom: 1px solid #242628; font-size: 22px; }
 .row.head { height: 46px; font-size: 17px; color: #9aa09f; }
 .row span:not(:first-child) { text-align: center; }
 .odd { margin: 0 6px; padding: 11px 0; border-radius: 4px; font-weight: 600; font-size: 23px; }
@@ -22,10 +22,24 @@ h2 { font-size: 25px; font-weight: 600; } h3 { margin: 40px 0 6px; font-size: 18
 .tick svg { width: 22px; fill: none; stroke: #10120c; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 .log { padding: 12px 0; border-top: 1px solid #2a2c2e; font-size: 18px; color: #c9cdcb; display: flex; gap: 16px; } .log i { font-style: normal; color: #8d9392; }
 #cursor { position: absolute; left: 0; top: 0; width: 34px; filter: drop-shadow(0 2px 3px #000); }
+#tabs { display: flex; gap: 40px; height: 56px; padding: 0 40px; border-bottom: 1px solid #2a2c2e; font-size: 20px; font-weight: 500; color: #8d9392; } #tabs span { padding-top: 14px; border-bottom: 4px solid transparent; } #tabs .on { color: #fff; border-color: #beff4b; }
+#console { position: absolute; left: 0; top: 56px; width: 1280px; height: 744px; background: #0f1011; transform-origin: 0 0; overflow: hidden; }
+/* Second half: how the team built that same button with AI agents. */
+#ai { position: absolute; inset: 56px 0 0; }
+.step { position: absolute; left: 40px; width: 430px; padding: 20px 0 0 62px; } .step b { display: block; font-size: 29px; } .step p { margin-top: 5px; font-size: 20px; color: #b9bfbd; }
+.step .tick { position: absolute; left: 0; top: 20px; }
+.sheet { position: absolute; left: 540px; top: 56px; width: 680px; height: 560px; padding: 42px 48px; background: #f5f6f3; color: #15181a; font-size: 25px; } .sheet h2 { font-size: 35px; margin-bottom: 26px; } .sheet p { padding: 13px 0; border-top: 1.5px solid #d5d8d3; }
+.ok { position: absolute; right: 44px; bottom: 40px; padding: 12px 22px 12px 104px; background: #beff4b; color: #10120c; font-size: 24px; font-weight: 600; }
+.ok::before { content: ''; position: absolute; left: 12px; bottom: 6px; width: 78px; height: 80px; background: url(../../../public/ui/me-smile.svg) center / contain no-repeat; }
+.todo { display: flex; gap: 18px; align-items: center; } .todo .tick { width: 32px; height: 32px; border-radius: 4px; border-color: #15181a; } .todo .tick svg { width: 18px; }
+#code { background: #191b1c; color: #e6e8e4; font: 500 22px/2 'JetBrains Mono', monospace; white-space: pre; } #code h2 { font: 600 24px/1.3 Inter, 'Noto Sans TC'; color: #beff4b; }
+#checks { position: absolute; left: 540px; top: 500px; } #checks div { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 23px; } #checks .tick { width: 34px; height: 34px; } #checks svg { width: 19px; }
 /* ?phone: the still that phones get */
 .phone { width: 640px; } .phone header { height: 104px; gap: 18px; font-size: 22px; } .phone header b { min-width: 0; } .phone .score { font-size: 38px; padding: 4px 14px; } .phone #clock, .phone h3, .phone #logs, .phone #cursor { display: none; }
-.phone main { grid-template-columns: 1fr; height: auto; } .phone .board { padding: 6px 24px 0; } .phone .row { grid-template-columns: 1fr 92px 92px 92px 116px; height: 70px; } .phone .row.head { height: 40px; } .phone aside { height: 236px; padding: 22px 28px; margin-top: 6px; } .phone .act { width: 104px; } .phone .who { margin-top: 14px; }
+.phone #tabs { display: none; } .phone #console { top: 0; width: 640px; height: 800px; } .phone main { grid-template-columns: 1fr; height: auto; } .phone .board { padding: 6px 24px 0; } .phone .row { grid-template-columns: 1fr 92px 92px 92px 116px; height: 70px; } .phone .row.head { height: 40px; } .phone aside { height: 236px; padding: 22px 28px; margin-top: 6px; } .phone .act { width: 104px; } .phone .who { margin-top: 14px; }
 </style>
+<div id="tabs"><span data-zh="操作畫面">The screen</span><span data-zh="我們怎麼用 AI 做出來">How we built it with AI</span></div>
+<div id="console">
 <span id="clock"></span>
 <header><b data-zh="港城">Harbour City</b><span class="score" id="score"></span><b data-zh="北門聯">Northgate</b></header>
 <main>
@@ -38,9 +52,16 @@ h2 { font-size: 25px; font-weight: 600; } h3 { margin: 40px 0 6px; font-size: 18
   </aside>
 </main>
 <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2v18l5-5 3 7 3-1-3-7h7z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
+</div>
+<div id="ai">
+  <div class="sheet" id="spec"><h2 data-zh="規格：關盤">Spec: close a market</h2><p data-zh="要寫原因">It needs a reason</p><p data-zh="要第二個人同意，不能是同一個人">A second person agrees, never the same one</p><p data-zh="每一步都留紀錄">Every step is recorded</p><span class="ok" data-zh="人已核准">Approved by a person</span></div>
+  <div class="sheet" id="plan"><h2 data-zh="計畫：關盤">Plan: close a market</h2><p class="todo" data-zh="先改 API，檢查是不是同一個人">API first: check it is not the same person</p><p class="todo" data-zh="再改畫面，加上「等同意」">Then the screen: add “Waiting”</p><p class="todo" data-zh="最後寫測試">Tests last</p><span class="ok" data-zh="審過了，可以寫">Reviewed, go ahead</span></div>
+  <div class="sheet" id="code"><h2 data-zh="agent 正在寫">Agent writing</h2><span></span></div>
+  <div id="checks"></div>
+</div>
 <script src="scene.js"></script>
 <script>
-const END = 12.6, GOAL = 2.6, CLICK = 5, ASK = 6.7, OK = 8.7, STEP = 0.42;
+const CLOSED = 12.6, GOAL = 2.6, CLICK = 5, ASK = 6.7, OK = 8.7, STEP = 0.42;
 // name, prices before the goal, prices after it
 const rows = [
   [say('Match result', '勝平負'), [2.62, 3.05, 2.74], [1.58, 3.9, 5.6]],
@@ -60,7 +81,7 @@ const LOGS = [[0, '20:41', say('Corners, price up', '角球 調高賠率')], [0,
 // Each price moves on its own beat; the wobble comes back to where it started.
 const beat = (t, r, c) => Math.floor((t + ((r * 3 + c * 5) % 7) * 0.13) / (STEP * (2 + ((r + c * 2) % 3))));
 const price = (t, r, c) => rows[r][t < GOAL ? 1 : 2][c] + (Math.round(Math.sin(beat(t, r, c) * 2.4 + r * 1.7 + c) * 4)) / 100;
-function draw(t) {
+function board_(t) {
   const sec = 17 + Math.floor(t * 1.0); $('#clock').textContent = `63:${String(sec).padStart(2, '0')}`;
   const goal = t >= GOAL; $('#score').textContent = goal ? '2 – 1' : '1 – 1';
   const g = goal ? 1 - clamp((t - GOAL - 0.9) / 0.8) : 0; $('#score').style.background = `rgb(190 255 75 / ${g})`; $('#score').style.color = g > 0.5 ? '#10120c' : '';
@@ -92,6 +113,46 @@ function draw(t) {
   $('#logs').style.overflow = 'hidden';
   const k = part(t, CLICK - 1.3, CLICK - 0.2), out = part(t, CLICK + 0.3, CLICK + 1.3);
   $('#cursor').style.transform = `translate(${620 + 180 * k + 40 * out}px, ${700 - 196 * k + 210 * out}px)`; $('#cursor').style.opacity = t > CLICK - 1.4 && t < CLICK + 1.2 ? 1 : 0;
+}
+
+// ---- the second half
+const TICK = '<span class="tick"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg></span>';
+const AI = 11.4, S = [0.5, 3.1, 5.3, 7.7].map((x) => AI + x), OUT = AI + 12, END = OUT + 1.6;
+const steps = [
+  [say('Spec', '規格'), say('A person approves it first', '人先核准，才往下做')],
+  [say('Plan', '計畫'), say('Reviewed before any code', '審過才能寫程式')],
+  [say('Code', '程式'), say('Agents follow one set of skills', 'agent 照同一套 skills 寫')],
+  [say('Test', '測試'), say('An agent uses the real screen, a person decides what is a bug', 'agent 打開真的畫面點一遍，是不是問題由人決定')],
+].map(([name, line], i) => { const el = document.createElement('div'); el.className = 'step'; el.style.top = `${44 + i * 146}px`; el.innerHTML = `${TICK}<b>${name}</b><p>${line}</p>`; $('#ai').append(el); return el; });
+document.querySelectorAll('.todo').forEach((el) => (el.innerHTML = TICK + `<span>${el.textContent}</span>`));
+$('#checks').innerHTML = [say('One person alone is refused', '只有一個人，關不掉'), say('A second person closes it', '第二個人同意，才關掉'), say('The record shows both', '紀錄有寫是哪兩個人')].map((x) => `<div>${TICK}<span>${x}</span></div>`).join('');
+const CODE = `closeMarket(id, reason, askedBy)
+
+if (agreedBy === askedBy) {
+  return refuse('same person')
+}
+await market.close(id)
+await record.add(id, reason,
+                 askedBy, agreedBy)`;
+function mark(el, on) { el.style.background = on ? '#beff4b' : ''; el.style.borderColor = on ? '#beff4b' : ''; el.firstChild.style.opacity = on ? 1 : 0; }
+const show = (el, t, from, to) => { const k = part(t, from, from + 0.4) - part(t, to, to + 0.3); el.style.opacity = k; el.style.transform = `translateY(${(1 - part(t, from, from + 0.5)) * 26}px)`; };
+function draw(t) {
+  const inside = part(t, AI - 0.1, AI + 0.3) - part(t, OUT, OUT + 0.4), testing = t >= S[3];
+  const on = t >= AI && t < OUT ? 1 : 0; [...$('#tabs').children].forEach((el, i) => (el.className = i === on ? 'on' : ''));
+  $('#ai').style.opacity = inside;
+  // While testing, the agent runs the first half again on a small copy of the screen.
+  board_(t < AI + 0.4 ? Math.min(t, CLOSED) : testing && t < OUT ? Math.min(CLOSED, 3.7 + (t - S[3]) * 1.75) : CLOSED);
+  const small = testing ? 1 - part(t, OUT, OUT + 0.9) : 0;
+  $('#console').style.transform = `translate(${540 * small}px, ${40 * small}px) scale(${1 - 0.45 * small})`;
+  $('#console').style.outline = small ? '3px solid #55595a' : ''; $('#console').style.zIndex = testing ? 2 : 0;
+  $('#console').style.opacity = testing ? part(t, S[3], S[3] + 0.4) : 1 - part(t, AI - 0.1, AI + 0.3);
+  steps.forEach((el, i) => { const done = i < 3 ? S[i + 1] - 0.5 : OUT - 0.9; el.style.opacity = t >= S[i] ? 1 : 0.32; mark(el.firstChild, t >= done); });
+  show($('#spec'), t, S[0], S[1] - 0.2); show($('#plan'), t, S[1], S[2] - 0.2); show($('#code'), t, S[2], S[3] - 0.2);
+  [...$('#spec').querySelectorAll('p')].forEach((el, i) => (el.style.opacity = part(t, S[0] + 0.3 + i * 0.3, S[0] + 0.6 + i * 0.3)));
+  document.querySelectorAll('.todo .tick').forEach((el, i) => mark(el, t >= S[1] + 0.5 + i * 0.3));
+  [['#spec', S[1] - 0.95], ['#plan', S[2] - 0.7]].forEach(([id, at]) => { const el = $(`${id} .ok`), k = part(t, at, at + 0.25); el.style.opacity = k; el.style.transform = `scale(${1.4 - 0.4 * k})`; });
+  $('#code span').textContent = CODE.slice(0, Math.round(CODE.length * clamp((t - S[2] - 0.2) / 1.7)));
+  $('#checks').style.opacity = testing ? 1 : 0; document.querySelectorAll('#checks .tick').forEach((el, i) => mark(el, t >= S[3] + [1.9, 3, 3.4][i]));
 }
 scene(END, draw);
 </script>

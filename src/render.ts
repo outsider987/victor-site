@@ -41,8 +41,10 @@ function hero() {
       </div>
       <figure class="hero__me">
         <img src="ui/victor-portrait.webp" alt="Victor Chang" width="480" height="480" fetchpriority="high" decoding="async">
+        <img class="hero__drawn" src="ui/me-smile.svg" alt="" width="1456" height="1480">
         <figcaption>${t(person.aside)}</figcaption>
       </figure>
+      <img class="hero__peek" src="ui/me-peek.svg" alt="" width="1100" height="784">
     </div>
     <ul class="strips">${strips}
     </ul>
@@ -82,7 +84,7 @@ function agentSection() {
   return `<section class="plain" id="agents" aria-labelledby="agents-title">
       <h2 id="agents-title">${t(agents.title)}</h2>
       <div class="run" data-seen>
-        <div class="run__track" aria-hidden="true"><span class="token token--secret">${agents.secret}</span><span class="token token--code">${t(agents.change)}</span></div>
+        <div class="run__track" aria-hidden="true"><span class="token token--secret">${agents.secret}</span><span class="token token--code">${t(agents.change)}</span><img src="ui/me-stand.svg" alt="" width="1016" height="1808" loading="lazy"></div>
         <ol class="gates">${gates}
         </ol>
       </div>
@@ -126,8 +128,10 @@ export function renderBody() {
     ${experienceSection()}
   </main>
   <footer class="end">
+    <img class="end__me" src="ui/me-wave.svg" alt="" width="1612" height="1984" loading="lazy">
     <p class="end__mail"><a href="mailto:${person.email}">${person.email}</a></p>
     <p class="links">${links}</p>
+    <p class="end__note">${t(site.drawings)}</p>
   </footer>`;
 }
 

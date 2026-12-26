@@ -20,6 +20,7 @@ export const site = {
   resume: { en: 'Résumé', zh: '履歷' } as L,
   email: { en: 'Email', zh: '寄信' } as L,
   visit: { en: 'Open', zh: '打開' } as L,
+  drawings: { en: 'I drew the little guy myself.', zh: '小人是我自己畫的。' } as L,
   play: { en: 'Play or pause', zh: '播放或暫停' } as L,
 };
 
@@ -45,8 +46,8 @@ export const works: Work[] = [
     id: 'cypherlab',
     name: 'CypherLab',
     line: { en: 'Back office for live sports betting. Odds move with the match, and closing a market takes a second person.', zh: '體育博彩的營運後台。賠率跟著比賽跳，要關盤得有第二個人同意。' },
-    mine: { en: 'I built the React console and worked on the Go services behind it.', zh: '我做 React 操作畫面，也寫後面的 Go 服務。' },
-    stack: ['React', 'TypeScript', 'Go', 'NATS', 'PostgreSQL', 'ClickHouse', 'Kubernetes'],
+    mine: { en: 'I built the React console and worked on the Go services. The team built with AI agents: a person approves the spec, agents write the code, then test it on the real screen.', zh: '我做 React 操作畫面，也寫後面的 Go 服務。團隊用 AI agent 開發：人先核准規格，agent 寫程式，再打開真的畫面測一遍。' },
+    stack: ['React', 'TypeScript', 'Go', 'NATS', 'PostgreSQL', 'ClickHouse', 'Kubernetes', 'Claude Code'],
     note: drawn, drawn: true,
     ground: '#2b2f31', dark: true, size: [1600, 1000], focus: '37%',
   },

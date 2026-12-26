@@ -63,8 +63,8 @@ def play(page):
 
 # id: (address, viewport height at 1280 wide, set up, act while recording[, seconds])
 CLIPS = {
-    "cypherlab": (f"{SCENES}/cypherlab.html", 800, None, play, 14),
-    "cypherlab.zh": (f"{SCENES}/cypherlab.html?lang=zh", 800, None, play, 14),
+    "cypherlab": (f"{SCENES}/cypherlab.html", 800, None, play, 26.4),
+    "cypherlab.zh": (f"{SCENES}/cypherlab.html?lang=zh", 800, None, play, 26.4),
     "mediconcen": (f"{SCENES}/mediconcen.html", 800, None, play, 20),
     "mediconcen.zh": (f"{SCENES}/mediconcen.html?lang=zh", 800, None, play, 20),
     "vote": ("https://vote.outsider987.workers.dev/?source=replay&mode=mayor&t=0.5&intro=0&c=63000", 800, hide_alerts, lambda p: p.mouse.click(50, 762)),

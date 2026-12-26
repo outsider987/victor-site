@@ -39,14 +39,19 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .lang { display: inline-flex; gap: 14px; }
 .lang button { color: var(--ink-2); padding: 4px 0; }
 .lang button[aria-pressed='true'] { color: var(--ink); font-weight: 700; }
-.hero__who { flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 40px; padding: 20px var(--gutter) 34px; }
+.hero__who { position: relative; flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 40px; padding: 20px var(--gutter) 34px; }
 .hero h1 { font-size: clamp(52px, 8vw, 96px); letter-spacing: -0.04em; line-height: 0.95; }
 .hero__role { margin-top: 18px; font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
 .hero__line { margin-top: 8px; color: var(--ink-2); }
 .hero .links { margin-top: 26px; }
-.hero__me { flex: none; width: clamp(150px, 16vw, 220px); }
+.hero__me { position: relative; flex: none; width: clamp(150px, 16vw, 220px); }
 .hero__me img { width: 100%; }
 .hero__me figcaption { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
+
+/* His own drawings (public/ui/me-*.svg), traced, not redrawn. Pointing at the photo shows how he draws himself. */
+.hero__me .hero__drawn { position: absolute; left: 0; top: 0; aspect-ratio: 1; object-fit: contain; padding: 6px; background: #fff; opacity: 0; }
+.hero__me:hover .hero__drawn { opacity: 1; }
+.hero__peek { position: absolute; bottom: 0; left: 56%; width: clamp(110px, 12vw, 176px); }
 
 /* Seven products side by side; the one pointed at opens up. */
 .strips { display: flex; gap: 6px; height: clamp(260px, 46svh, 520px); }
@@ -95,8 +100,9 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .plain { position: relative; background: #fff; padding: clamp(80px, 13vh, 150px) var(--gutter) 0; }
 
 /* A change passes five gates; the password file never gets past the first. */
-.run { margin-top: 56px; container-type: inline-size; }
-.run__track { position: relative; height: 84px; border-bottom: 3px solid var(--ink); }
+.run { --me: clamp(150px, 14vw, 200px); margin-top: 56px; padding-right: var(--me); container-type: inline-size; }
+.run__track img { position: absolute; right: 12px; bottom: 0; width: calc(var(--me) - 44px); }
+.run__track { position: relative; margin-right: calc(-1 * var(--me)); height: 84px; border-bottom: 3px solid var(--ink); }
 .token { position: absolute; bottom: 12px; left: 0; padding: 7px 14px 8px; border-radius: 4px; font-size: 17px; font-weight: 700; line-height: 1.2; background: var(--ink); color: #fff; }
 .token--code { transform: translateX(calc(100cqw - 100%)); background: var(--ok); }
 .token--secret { background: var(--no); transform: translateX(-1px); }
@@ -122,6 +128,8 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .jobs + .also { margin-top: 44px; }
 
 .end { position: relative; background: #fff; padding: clamp(110px, 20vh, 220px) var(--gutter) 64px; }
+.end__me { position: absolute; right: var(--gutter); bottom: 0; width: clamp(130px, 14.5vw, 240px); }
+.end__note { margin-top: 14px; font-size: 16px; color: var(--ink-2); }
 .end__mail { font-size: clamp(24px, 6.3vw, 92px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 28px; }
 .end__mail a { text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
 
@@ -178,7 +186,9 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .work .screen { width: 100%; }
   .screen img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
   .screen video { display: none; }
-  .run { margin-top: 32px; }
+  .hero__peek { left: auto; right: var(--gutter); }
+  .end__me { position: static; margin-bottom: 18px; }
+  .run { margin-top: 32px; padding-right: 0; }
   .run__track { display: none; }
   .gates { grid-template-columns: 1fr; gap: 26px; }
   .gate, .gate + .gate { margin-left: 0; padding: 0 0 0 20px; }
