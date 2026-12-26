@@ -89,18 +89,35 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 /* He stands on the top edge of each picture. */
 .work { --me: clamp(100px, 18svh, 176px); }
 .stage { position: relative; padding-top: var(--me); width: min(100%, (100svh - 390px) * var(--ratio)); margin: calc(-1 * var(--me)) 0 0 auto; }
-.guy { position: absolute; bottom: calc(100% - var(--me)); right: 5%; --h: var(--me); }
-.me--haul { --h: calc(var(--me) * var(--hs)); position: absolute; bottom: 0; left: calc(var(--x) * 100%); transform: translateX(calc(var(--hx) * -100%)); visibility: hidden; }
-.me--haul img { transform: translateX(calc(var(--f, 0) * -100% / var(--n))); }
-/* The rope hangs over the picture, down to the edge of the next work. */
-.rope { position: absolute; z-index: 1; top: 100%; left: calc(var(--x) * 100%); width: 6px; margin-left: -3px; border: solid var(--ink); border-width: 0 1.5px; background: #fff; visibility: hidden; }
-[data-guy='away'] .me--work, [data-guy='haul'] .me--work { visibility: hidden; }
-[data-guy='haul'] .me--haul, [data-guy='haul'] .rope { visibility: visible; }
+.me--work { position: absolute; bottom: calc(100% - var(--me)); right: 5%; --h: var(--me); }
+/* The jointed figure (buddy.ts) goes through the page with the reader and takes the place of these. */
+.buddy { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.buddy > * { position: absolute; left: 0; top: 0; will-change: transform; }
+.buddy__rope { width: 6.6px; border: solid #15181a; border-width: 0 1.4px; background: repeating-linear-gradient(#15181a 0 1.6px, #fff 1.6px 12.6px); }
+.has-buddy .me--work { display: none; }
+@media (min-width: 761px) {
+  /* A strip down the right side is his, on every page, and he is every man who stood there. */
+  .has-buddy { --strip: max(var(--gutter), 136px); }
+  .has-buddy :is(.nav, .strips, .plain, .end) { padding-right: var(--strip); }
+  .has-buddy .desk { right: var(--strip); }
+  .has-buddy .work { padding-right: calc(var(--strip) - var(--gutter)); }
+  .has-buddy .run { --me: 0px; }
+  .has-buddy .run__track { margin-right: 0; }
+  .has-buddy .token--code { transform: translateX(calc(100cqw - 100%)); }
+  .has-buddy :is(.me--gym, .me--stamp, .me--bye) { display: none; }
+}
+@media (min-width: 761px) and (max-width: 1000px) { .has-buddy .path .me--walk { display: none; } } /* no room between the names */
+/* Text above the picture: he needs the middle, so the picture gives up some height and the last lines keep left. */
+@media (min-width: 761px) and (max-width: 1099.9px), (min-width: 761px) and (max-aspect-ratio: 13/10) {
+  .has-buddy .work { --me: clamp(100px, 14.5svh, 150px); }
+  .has-buddy .stage { margin-top: -62px; width: min(100%, (100svh - 335px - var(--me)) * var(--ratio)); }
+  .has-buddy .work__note { max-width: 44%; }
+}
 @media (min-width: 1100px) and (min-aspect-ratio: 13/10) {
   .work__in {
     --text: clamp(300px, 25vw, 400px); --gap: clamp(36px, 4vw, 72px);
     width: auto; gap: var(--gap); align-items: center; justify-content: center;
-    grid-template-columns: var(--text) min(100vw - 2 * var(--gutter) - var(--text) - var(--gap), (100svh - 80px - var(--me)) * var(--ratio));
+    grid-template-columns: var(--text) min(100vw - var(--strip, var(--gutter)) - var(--gutter) - var(--text) - var(--gap), (100svh - 80px - var(--me)) * var(--ratio));
   }
   .stage { width: 100%; margin: 0; }
   .work__text { max-width: none; }
@@ -172,12 +189,6 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .me--flip img { animation: flip 1.1s steps(2, jump-none) infinite; }
   @keyframes flip { to { transform: translateX(-50%); } }
   .me--robots img { animation-duration: 0.44s; } .me--sit img { animation-duration: 0.7s; } .me--gym img { animation-duration: 1.9s; } .me--stamp img { animation-duration: 1.5s; } .me--bye img { animation-duration: 0.8s; }
-  /* He comes up from behind the picture, looks over the edge, jumps onto it and starts. */
-  .is-landing .me--haul { visibility: visible; animation: climb 1s both; }
-  .is-landing .me--haul img { animation: look 1s step-end both; }
-  .is-landing .me--work { visibility: hidden; }
-  @keyframes climb { 0% { translate: 0 60%; } 22%, 52% { translate: 0 0; } 74% { translate: 0 -24%; animation-timing-function: ease-in; } 100% { translate: 0 0; } }
-  @keyframes look { 0% { transform: translateX(calc(-400% / 6)); } 52%, 100% { transform: translateX(calc(-500% / 6)); } }
   .js .run:not(.is-seen) .token--code { opacity: 0; }
   .js .run:not(.is-seen) .gate::before { background: #cfd4d6; }
   .is-seen .token--secret { animation: refused 1.5s both; }
@@ -218,6 +229,9 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .work__in { width: calc(100% - 2 * var(--gutter)); }
   .work { --me: 112px; }
   .stage { width: 100%; margin-top: -8px; }
+  .buddy { position: absolute; }
+  .buddy > :not(.buddy__him) { display: none; }
+  .has-buddy .work { overflow-x: clip; }
   .work__text { max-width: none; }
   .screen img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
   .screen video { display: none; }

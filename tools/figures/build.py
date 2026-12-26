@@ -15,9 +15,8 @@ UP, PAD = 3, 300
 SMALL = 0.12  # frames are matched at this size
 
 
-def path(bitmap, dx):
+def path(bitmap, at):
     d = ""
-    at = lambda p: f"{p.x + dx:.0f} {p.y:.0f}"
     for curve in potrace.Bitmap(bitmap == 0).trace(turdsize=60, alphamax=1.1, opttolerance=1.0):
         d += "M" + at(curve.start_point)
         for s in curve.segments:
@@ -49,19 +48,6 @@ def filled(ink):
     return (f != 2).astype(np.uint8)[2:-2, 2:-2]
 
 
-def hair(ink):
-    """x, y, width of the hair: the largest solid black piece in the upper part."""
-    solid = cv2.morphologyEx(ink, cv2.MORPH_OPEN, np.ones((45, 45), np.uint8))
-    n, _, stats, _ = cv2.connectedComponentsWithStats(solid)
-    wide = [s for s in stats[1:] if s[4] > 20000]
-    x, y, w, h, _ = min(wide, key=lambda s: s[1])
-    return x, y, w
-
-
-def moved(ink, dx, dy):
-    return cv2.warpAffine(ink, np.float32([[1, 0, dx], [0, 1, dy]]), (ink.shape[1], ink.shape[0]), flags=cv2.INTER_NEAREST)
-
-
 def lined_up(a, b):
     """b scaled and moved so that whatever did not change lies on top of a."""
     small = lambda k: cv2.GaussianBlur(cv2.resize(k * 255, None, fx=SMALL, fy=SMALL, interpolation=cv2.INTER_AREA).astype(np.float32), (0, 0), 2)
@@ -88,26 +74,22 @@ figures = {}
 jobs = []  # tracing is slow, so it all runs at the end, side by side
 
 
-def save(name, frames, floor=None, inside=None):
-    """floor: where he stands; anything lower is cut. inside: the filled shapes when they can't be read off the ink."""
+def save(name, frames):
     x, y, w, h = cv2.boundingRect(np.maximum.reduce(frames))
     x, w = x - 6, w + 12
     _, top, _, tall = cv2.boundingRect(frames[0])
-    floor = floor or top + tall
-    h = floor - y
+    h = top + tall - y  # he stands where the first frame stands; anything lower is cut
     crop = lambda k: k[y:y + h, x:x + w].copy()
-    jobs.append((name, [(crop((inside or {}).get(i, filled(ink))), crop(ink)) for i, ink in enumerate(frames)]))
-    figures[name] = {"width": round(w / h, 4), "tall": round(h / (floor - top), 4), "frames": len(frames)}
-    try:
-        hx, _, hw = hair(frames[0])
-        figures[name] |= {"x": round((hx + hw / 2 - x) / w, 4), "head": round(hw / (floor - top), 4)}
-    except ValueError:
-        pass  # a thing, not him
+    jobs.append((name, [(crop(filled(ink)), crop(ink)) for ink in frames]))
+    figures[name] = {"width": round(w / h, 4), "tall": round(h / tall, 4), "frames": len(frames)}
 
 
 def write(name, frames):
     h, w = frames[0][0].shape
-    body = "".join(f'<g><path fill="#fff" d="{path(white, i * w)}"/><path fill="#15181a" d="{path(ink, i * w)}"/></g>' for i, (white, ink) in enumerate(frames))
+    body = ""
+    for i, (white, ink) in enumerate(frames):
+        at = lambda p: f"{p.x + i * w:.0f} {p.y:.0f}"
+        body += f'<g><path fill="#fff" d="{path(white, at)}"/><path fill="#15181a" d="{path(ink, at)}"/></g>'
     (ROOT / f"public/ui/me/{name}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w * len(frames)} {h}">{body}</svg>')
 
 
@@ -118,37 +100,20 @@ def pairs(first, second, names, mirrored=()):
         save(name, [a, b])
 
 
-def haul():
-    """Four pulls, then looking over the edge, then the jump. The rope stays in one place."""
-    one, two, _, four, look, jump = cells("haul", 3, 2)
-    done, place = [], None
-    for ink in (one, two, one[:, ::-1].copy(), four):
-        x, y, w, h = cv2.boundingRect(ink)
-        rope = np.flatnonzero(ink[y + h - 12])  # only the rope reaches this low
-        middle = (rope[0] + rope[-1]) // 2
-        shoes = ink.copy()
-        shoes[:, middle - 40:middle + 40] = 0
-        _, sy, _, sh = cv2.boundingRect(shoes)
-        place = place or (middle, sy + sh)
-        done.append(moved(ink, place[0] - middle, place[1] - (sy + sh)))
-    x, floor = place
-    for ink in (look, jump):
-        hx, _, hw = hair(ink)
-        _, y, _, h = cv2.boundingRect(ink)
-        done.append(moved(ink, x - (hx + hw // 2), floor - (y + h)))
-    # His face is open at the bottom where the edge hides it: close it before filling.
-    n, label, stats, _ = cv2.connectedComponentsWithStats(done[4], connectivity=8)
-    fx, fy, fw, fh, _ = stats[1 + int(np.argmax(stats[1:, 4]))]
-    shut = done[4].copy()
-    row = np.flatnonzero(label[fy + fh - 6] == 1 + int(np.argmax(stats[1:, 4])))
-    shut[fy + fh - 6:fy + fh, row[0]:row[-1]] = 1
-    save("haul", done, floor, {4: filled(shut)})
-    figures["haul"]["x"] = round((x - cv2.boundingRect(np.maximum.reduce(done))[0] + 6) / (cv2.boundingRect(np.maximum.reduce(done))[2] + 12), 4)
+def part(sheet, box, wipe=(), scale=1.0, origin=(0, 0)):
+    """One piece of a sheet as two paths, the white shape and the ink. box and wipe: x, y, x, y in sheet pixels."""
+    grey = cv2.imread(str(HERE / f"{sheet}.png"), cv2.IMREAD_GRAYSCALE)
+    for x0, y0, x1, y1 in wipe:
+        grey[y0:y1, x0:x1] = 255
+    x0, y0, x1, y1 = box
+    grey = cv2.copyMakeBorder(grey[y0:y1, x0:x1], 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+    ink = (cv2.resize(grey, None, fx=UP, fy=UP, interpolation=cv2.INTER_CUBIC) < 150).astype(np.uint8)
+    at = lambda p: f"{((p.x / UP) - 20 + x0 - origin[0]) * scale:.1f} {((p.y / UP) - 20 + y0 - origin[1]) * scale:.1f}"
+    return [path(filled(ink), at), path(ink, at)]
 
 
 pairs("works-1", "works-2", ["cypherlab", "mediconcen", "vote", "3ccash", "temple", "xiyou"])
 pairs("life-1", "life-2", ["betcorgi", "sit", "stamp", "robots", "gym", "bye"], mirrored=("bye",))
-haul()
 for name, ink in zip(["flask", "crt", "walk", "sleep"], cells("things", 4, 1, 0, 500 / 1024)):
     save(name, [ink])
 for name, ink in zip(["mug", "plane", "bulb", "plant", "paper", "bubble", "arrow", "bug"], cells("things", 4, 2, 500 / 1024)):
@@ -156,9 +121,17 @@ for name, ink in zip(["mug", "plane", "bulb", "plant", "paper", "bubble", "arrow
         save(name, [ink])
 with Pool(6) as pool:
     pool.starmap(write, jobs)
-kind = "{ width: number; tall: number; frames: number; x?: number; head?: number }"
 (ROOT / "src/figures.ts").write_text(
     "// Generated by tools/figures/build.py. width: one frame, over its height. tall: that height, over the first frame's.\n"
-    "// x: the middle of his head across the frame. head: how wide his hair is, over the first frame's height.\n"
-    f"export const figures: Record<string, {kind}> = {json.dumps(figures, indent=2)};\n"
+    f"export const figures: Record<string, {{ width: number; tall: number; frames: number }}> = {json.dumps(figures, indent=2)};\n"
+)
+
+# Parts for the jointed figure in src/buddy.ts, 213 units tall, feet at 0. His head comes without glasses and mouth: those move.
+parts = {
+    "head": part("haul", (150, 38, 352, 220), [(191, 140, 323, 173), (244, 186, 270, 202)], 0.48, (257.9, 487.5)),
+    "corgi": part("life-1", (283, 207, 497, 424), scale=0.4, origin=(390, 420)),
+}
+(ROOT / "src/buddy-art.ts").write_text(
+    "// Generated by tools/figures/build.py. [the white shape, the ink]\n"
+    f"export const art = {json.dumps(parts, indent=2)} as Record<{' | '.join(json.dumps(k) for k in parts)}, [string, string]>;\n"
 )

@@ -20,8 +20,6 @@ function me(name: string, cls = name) {
   if (!f) throw new Error(`No figure ${name}: add it to tools/figures/build.py`);
   return `<span class="me me--${cls}${f.frames === 2 ? ' me--flip' : ''}" style="--w:${f.width};--k:${f.tall};--n:${f.frames}"><img src="ui/me/${name}.svg" alt="" loading="lazy" decoding="async"></span>`;
 }
-// On a work he also has a rope: main.ts lets him pull the next work up with it, then climb onto that one.
-const guy = (name: string) => `<span class="guy" style="--x:${figures[name].x};--hx:${figures.haul.x};--hs:${(figures[name].head! / figures.haul.head!).toFixed(3)}">${me(name, 'work')}${me('haul')}<span class="rope"></span></span>`;
 const out = 'target="_blank" rel="noopener"';
 
 const links = `<a href="${person.resume}" ${out}>${t(site.resume)}</a>
@@ -73,7 +71,7 @@ function screen(w: Work, lang?: Lang) {
 function work(w: Work) {
   // The anchor sits before the section: a sticky section already on screen is no scroll target.
   return `<span class="anchor" id="${w.id}"></span>
-    <section class="work${w.dark ? ' work--dark' : ''}" style="--ground:${w.ground};--ratio:${w.size[0] / w.size[1]}" aria-labelledby="${w.id}-name">
+    <section class="work${w.dark ? ' work--dark' : ''}" data-work="${w.id}" style="--ground:${w.ground};--ratio:${w.size[0] / w.size[1]}" aria-labelledby="${w.id}-name">
       <div class="work__in">
         <div class="work__text">
           <h2 id="${w.id}-name">${esc(w.name)}</h2>
@@ -84,7 +82,7 @@ function work(w: Work) {
           ${w.note ? `<p class="work__note">${t(w.note)}</p>` : ''}
         </div>
         <div class="stage">
-          ${guy(w.id)}
+          ${me(w.id, 'work')}
           ${w.drawn ? screen(w, 'en') + screen(w, 'zh') : screen(w)}
         </div>
       </div>

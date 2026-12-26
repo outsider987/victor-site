@@ -1,4 +1,5 @@
 import './style.css';
+import { buddy } from './buddy';
 import { site, type Lang } from './site';
 
 const root = document.documentElement;
@@ -42,40 +43,15 @@ document.querySelectorAll<HTMLVideoElement>('.screen video').forEach((v) => {
   v.closest('button')!.addEventListener('click', () => void (v.paused ? v.play() : v.pause()));
 });
 
-// ---------------------------------------------------------------- he pulls the next work up
-// While a work rises over the last one, he hauls it by a rope. Once it is up he climbs onto it and starts its job.
-// Phones scroll past instead of stacking, so there he only climbs up when the picture comes into view.
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const phone = matchMedia('(max-width: 760px)');
-const sheets = anchors.map((a) => a.nextElementSibling as HTMLElement);
-sheets.forEach((s) => s.addEventListener('animationend', (e) => e.animationName === 'climb' && s.classList.remove('is-landing')));
-const REACH = 38; // pixels of rope per pull
-function haul() {
-  if (calm.matches) return sheets.forEach((s) => delete s.dataset.guy);
-  const tops = sheets.map((s) => s.getBoundingClientRect().top);
-  sheets.forEach((sheet, i) => {
-    const him = sheet.querySelector<HTMLElement>('.guy')!;
-    const ledge = him.getBoundingClientRect().bottom;
-    const up = phone.matches ? sheet.dataset.guy === 'work' || ledge < innerHeight * 0.8 : tops[i] <= 2;
-    const next = phone.matches ? Infinity : (tops[i + 1] ?? Infinity);
-    const now = !up ? 'away' : next > 2 && next < innerHeight - 4 ? 'haul' : 'work';
-    if (now === 'haul') {
-      him.style.setProperty('--f', String(Math.floor(next / REACH) % 4));
-      him.querySelector<HTMLElement>('.rope')!.style.height = `${Math.max(0, next - ledge)}px`;
-    }
-    if (now === sheet.dataset.guy) return;
-    sheet.classList.toggle('is-landing', sheet.dataset.guy === 'away' && now === 'work');
-    sheet.dataset.guy = now;
-  });
-}
+// ---------------------------------------------------------------- the little man
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) buddy(anchors.map((a) => a.nextElementSibling as HTMLElement));
 
 let queued = 0;
-const queue = () => (queued ||= requestAnimationFrame(() => ((queued = 0), follow(), haul())));
+const queue = () => (queued ||= requestAnimationFrame(() => ((queued = 0), follow())));
 addEventListener('scroll', queue, { passive: true });
 addEventListener('resize', queue);
 still.addEventListener('change', queue);
 follow();
-haul();
 
 // ---------------------------------------------------------------- drawings that run once when reached
 const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
