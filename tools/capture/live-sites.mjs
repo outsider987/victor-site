@@ -32,13 +32,6 @@ for (const m of [false, true]) {
   await shot(`temple-${t}`, 'https://courage-mazu.com/shop', m);
   await shot(`temple-fund-${t}`, 'https://courage-mazu.com/fund', m);
   await shot(`temple-cal-${t}`, 'https://courage-mazu.com/calendar', m);
-  await shot(`sandstorm-${t}`, 'https://sandstorm-god.outsider987.workers.dev/', m, async (p) => {
-    const b = p.getByText('開始遊戲'); if (await b.count()) { await b.first().click(); await p.waitForTimeout(4000); }
-  });
-  await shot(`sandstorm-spin-${t}`, 'https://sandstorm-god.outsider987.workers.dev/', m, async (p) => {
-    const b = p.getByText('開始遊戲'); if (await b.count()) { await b.first().click(); await p.waitForTimeout(3500); }
-    await p.keyboard.press('Space'); await p.waitForTimeout(1600);
-  });
   await shot(`casino-${t}`, 'https://casino-ail.pages.dev/', m);
 }
 await browser.close();

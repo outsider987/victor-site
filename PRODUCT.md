@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vite + TypeScript + vanilla three.js + GSAP, static build deployed to GitHub Pages at `outsider987.github.io/victor-site` (existing URL and Actions deploy preserved). Content is authored as semantic HTML; WebGL is layered on top as progressive enhancement. User's choice (2026-09-27), replacing the previous Next.js 16 static export entirely.
+Vite + TypeScript, no UI framework, static build deployed to GitHub Pages at `outsider987.github.io/victor-site` (existing URL and Actions deploy preserved). The page is prerendered HTML and CSS; the only script switches the language, plays the recording in view and starts two one-time drawings. On 2026-12-26 this replaced the three.js clay world, which the user found too showy.
 
 ## Users
 
@@ -23,23 +23,25 @@ The personal portfolio of Victor Chang (Chang Yao Hsien). It lets a visitor quic
 
 ## Positioning
 
-A senior full-stack engineer (7+ years, since 2018) whose work spans real-time operations platforms (a live sportsbook back office on Go, NATS, WebSocket), regulated business workflows (insurance claims and clinic operations), edge-native client sites shipped on Cloudflare, and games and creative tech he builds himself. He works with AI agents through a documented, verifiable method rather than ad hoc prompting.
+A senior full-stack engineer (8+ years, since 2018) whose work spans real-time operations platforms (a live sportsbook back office on Go, NATS, WebSocket), regulated business workflows (insurance claims and clinic operations), edge-native client sites shipped on Cloudflare, and games. He works with AI agents through a documented, verifiable method rather than ad hoc prompting.
 
 ## Operating Context
 
 - Visitors usually arrive from a resume link, LinkedIn, or the GitHub profile (`@outsider987`), on desktop or phone.
-- Three resume variants exist (Frontend, Full-Stack, Backend); the site must not contradict their facts or dates.
-- Public contact: `t790219520@gmail.com`, `linkedin.com/in/yao-hsien-chang`, `github.com/outsider987`. Location Taiwan (UTC+8).
+- The site follows the résumé PDF it links, `public/resume/Victor_Chang_Resume.pdf` (user, 2026-12-26); the three older variants beside it are only kept so old links work. That PDF is the user's own with the insurer client's name taken out: never publish the name, on the page or in a file.
+- Public contact: `t7902195204@gmail.com`, `linkedin.com/in/yao-hsien-chang`, `github.com/outsider987`. Location Taiwan (UTC+8).
 
 ## Capabilities and Constraints
 
 - **Language:** English primary with a Traditional Chinese toggle.
-- **Featured works (user-selected):** CypherLab, Mediconcen, 開票所 (vote), 3C換金所 (3ccash.com), 天鳳宮 / 勇氣媽祖 (courage-mazu.com), 沙暴之神 Sandstorm God, BetCorgi.
+- **Featured works (user-selected):** CypherLab, Mediconcen, 開票所 (vote), 3C換金所 (3ccash.com), 天鳳宮 / 勇氣媽祖 (courage-mazu.com), 西遊傳奇 (xiyou-demo, replaced Sandstorm God on 2026-12-26), BetCorgi.
 - **Not featured:** the comics site (scrapes copyrighted content). Matchbook and HoldBook were offered and not selected this round.
-- **Story structure (user's explicit request):** each work is a story chapter; scrolling moves to the next story through an animated three.js transition.
-- **AI collaboration section (user's explicit request):** how Victor runs projects with AI agents must be written into the site.
+- **Little text (user, 2026-12-26):** don't put every fact on the screen; that is what makes a page smell of AI. Show the product, a drawing or a logo instead. One line per work. Nothing showy.
+- **AI collaboration section (user's explicit request):** how Victor runs projects with AI agents must be on the site.
+- **西遊傳奇 runs on an existing vendor's client.** Say what was made (art, math, Go server); never say the whole game was.
+- **No generated demo videos:** the three old MP4s in git history were AI-made, with garbled interface text. Recordings come from the real products (`tools/capture/clips.py`).
 - **Confidentiality:** CypherLab and Mediconcen are shown only through sanitized or already-approved screenshots and videos. No tenant or operator identities, wager or exposure data, pricing or settlement logic, patient or claim data, internal hosts, or production topology.
-- **Resilience:** all content must remain readable and navigable without WebGL (locked-down corporate machines, crawlers, reduced motion).
+- **Resilience:** everything reads without JavaScript or motion.
 - **Undecided:** a personal domain does not exist yet; deploy stays on GitHub Pages.
 
 ## Brand Commitments
@@ -49,10 +51,10 @@ A senior full-stack engineer (7+ years, since 2018) whose work spans real-time o
 ## Evidence on Hand
 
 - **Resumes:** `C:\Users\outsider\Documents\Victor_Chang_{FE_Resume_v11,FullStack_Resume,Backed}.pdf`. Roles: CypherLab (Feb–Aug 2026), Mediconcen (Feb 2022–Jan 2026), Paradromix (Jul 2021–Feb 2022), ULIC TEK (Jan 2018–Jul 2021); BSc Chemistry, Chia Nan University (2017).
-- **Live sites:** `3ccash.com`, `admin.3ccash.com`, `courage-mazu.com`, `sandstorm-god.outsider987.workers.dev`, `casino-ail.pages.dev`.
+- **Live sites:** `3ccash.com`, `admin.3ccash.com`, `courage-mazu.com`, `xiyou-demo.outsider987.workers.dev`, `casino-ail.pages.dev`.
 - **Screens and video:** prior portfolio assets in `~/github/victor_resume/public/projects/` (CypherLab markets board and audit, Mediconcen OCR claims workbench and clinic portal) and `public/projects/*/*.mp4` in the old site (CypherLab market and odds demos, Mediconcen workflow demo); fresh captures of the live sites.
 - **Election project:** `~/github/vote` contains the 3D results site, 2022 replay data, the poller and Cloudflare publishing scripts; `vote.outsider987.workers.dev/?source=replay` is the public replay. The 2026 count has not happened yet.
-- **Project facts:** Sandstorm God README (RTP 96.89%, max 81,000×, Monte Carlo simulation, PixiJS + GSAP, synthesized audio); BetCorgi README (Nuxt + Go Socket.IO, 20 games, server-authoritative settlement, virtual points only); 3ccash AGENTS.md (Nuxt SSR in Durable Objects, D1, Pages admin, LINE webhook); temple AGENTS.md (Nuxt 4 on Workers, D1, R2, LINE Login, shop, fund, calendar, admin).
+- **Project facts:** thunder-court-xiyou README (existing client, replaced art, own TypeScript math engine and Go server); BetCorgi README (Nuxt + Go Socket.IO, 20 games, server-authoritative settlement, virtual points only); 3ccash AGENTS.md (Nuxt SSR in Durable Objects, D1, Pages admin, LINE webhook); temple AGENTS.md (Nuxt 4 on Workers, D1, R2, LINE Login, shop, fund, calendar, admin).
 - **AI method evidence:** `~/cypherlab/sportsbook-skills` (one skill set installable into Claude, Codex, or any agent), `~/cypherlab/backoffice-e2e-agent-harness` (Claude Code + MCP Playwright against a live environment, human-gated tickets), `~/cypherlab/backoffice-specs` (spec → plan → tasks gates), workspace `CLAUDE.md` operating rules, `AGENTS.md` project maps in client repos.
 - **Absent, never fabricate:** testimonials, client quotes, traffic or revenue figures, user counts, performance claims beyond what READMEs state.
 
@@ -61,5 +63,5 @@ A senior full-stack engineer (7+ years, since 2018) whose work spans real-time o
 1. **Prove, don't claim.** Every capability points at something shipped: a live link, a real screen, a video, a repo.
 2. **Two audiences, one story.** Engineering depth for hiring managers and shipped outcomes for clients, both reachable from the first screen.
 3. **Respect confidentiality.** Professional work is shown the way its owners would allow, never with proprietary detail.
-4. **Authored, not templated.** The site should feel made by Victor, using his own characters and games.
-5. **Legible in seconds.** Skills and works read quickly even with WebGL off.
+4. **Plain.** White page, black type; colour comes from the products.
+5. **Legible in seconds.**
