@@ -1,12 +1,12 @@
 // What he does at each work, as a function of the seconds since he got there. Units as in buddy-rig.
 import { art } from './buddy-art';
-import { mix, smooth, type Pose } from './buddy-rig';
+import { STRIDE, walking } from './buddy-moves';
+import { blend, clamp, mix, smooth, type Pose } from './buddy-rig';
 
 type Put = (prop: string, x: number, y: number, turn?: number, size?: number) => void;
 type Draw = (prop: string, d: string) => void;
 export type Job = { back?: string; front?: string; head?: string; act: (t: number, p: Pose, put: Put, draw: Draw) => void };
 
-const TAU = Math.PI * 2;
 /** Moves through [second, ...values] and starts over at the last one. */
 function keys(t: number, frames: number[][]) {
   const at = t % frames[frames.length - 1][0];
@@ -30,21 +30,27 @@ export const jobs: Record<string, Job> = {
       put('ball', -31, -84 + Math.sin(t * 2.4) * 0.6, t * 6);
     },
   },
-  // Carries a pile of papers that never stops swaying; one gets away.
+  // Carries a pile of papers to and fro; it never stops swaying, and one gets away.
   mediconcen: {
     back: prop('loose', '<path d="M-14 -7Q0 -2 15 -8L13 8Q0 13 -15 7Z"/>'),
     front: Array.from({ length: SHEETS }, (_, i) => prop(`sheet${i}`, '<path d="M-17 -6Q0 -9 17 -6L16 6Q0 3 -16 6Z"/>')).join(''),
     act(t, p, put) {
-      const step = t * 1.5, foot = (k: number) => [Math.cos(k * TAU) * 11, Math.min(0, Math.sin(k * TAU)) * 9];
-      const [a, b] = [foot(step), foot(step + 0.5)];
-      [p.ax, p.ay, p.bx, p.by] = [-6 + a[0], a[1], 6 + b[0], b[1]];
-      [p.toeA, p.toeB, p.kneeA, p.kneeB] = [1, 1, 1, 1];
-      const sway = Math.sin(t * 2.1);
-      p.hx = sway * 3; p.hy = -61 + Math.abs(Math.sin(step * TAU)) * 2; p.lean = -5 + sway * 3; p.tilt = -5 + sway * 3; p.look = 0.7;
-      [p.lx, p.ly, p.rx, p.ry] = [26 + sway * 3, -72, 54 + sway * 3, -74];
-      for (let i = 0; i < SHEETS; i++) put(`sheet${i}`, 42 + sway * 3 + Math.sin(t * 2.1 - i * 0.3) * i * 1.5, -84 - i * 10.4, Math.sin(t * 2.1 - i * 0.3) * (3 + i) + (i % 2 ? 2 : -2));
-      const fall = (t % 3.4) / 3.4;
-      put('loose', 66 + Math.sin(fall * 11) * 12 + fall * 16, mix(-180, -9, fall), Math.sin(fall * 11) * 24, fall < 0.08 ? fall / 0.08 : fall > 0.9 ? (1 - fall) / 0.1 : 1);
+      const FAR = 58, SPEED = 1.15;
+      const swing = (at: number) => (SPEED * at * at) / (at + 0.6); // he gets going slowly
+      const a = swing(t), turns = Math.floor(a / Math.PI + 0.5), heading = turns % 2 ? -1 : 1;
+      const cycles = (FAR * (2 * turns + heading * Math.sin(a))) / STRIDE;
+      const going = smooth(Math.abs(Math.cos(a)) * 2.4) * smooth(t * 2);
+      const face = clamp(Math.cos(a) * 4, -1, 1) * smooth(t * 5);
+      Object.assign(p, blend({ ...p, hy: -61, ax: -9, bx: 9, toeA: heading, toeB: heading, kneeA: heading, kneeB: heading }, walking(cycles, heading), going));
+      const sway = Math.sin(t * 2.6) * 0.8 - Math.sin(a) * heading * 0.4;
+      Object.assign(p, { x: FAR * Math.sin(a), turn: face, look: face * 0.8, lean: face * (-5 + sway * 2), tilt: face * (-4 + sway * 2) });
+      const bob = p.hy + 61;
+      [p.lx, p.ly, p.rx, p.ry] = [face * 29 - (1 - Math.abs(face)) * 14, -73 + bob, face * 52 + (1 - Math.abs(face)) * 14, -75 + bob];
+      const pile = (i: number) => Math.sin(t * 2.6 - i * 0.28) * i * 1.4 - Math.abs(Math.cos(a)) * i * 0.7;
+      for (let i = 0; i < SHEETS; i++) put(`sheet${i}`, face * (41 + pile(i)), -84 + bob - i * 10.4, face * pile(i) * 0.7 + (i % 2 ? 2 : -2));
+      const fall = (t % 3.4) / 3.4, start = t - (t % 3.4), then = Math.cos(swing(start)) < 0 ? -1 : 1;
+      const from = FAR * Math.sin(swing(start)) + then * 58; // it falls where it was dropped, not along with him
+      put('loose', from - p.x + Math.sin(fall * 11) * 12, mix(-172, -9, fall), Math.sin(fall * 11) * 24, fall < 0.08 ? fall / 0.08 : fall > 0.9 ? (1 - fall) / 0.1 : 1);
     },
   },
   // Shows the slip, drops it into the box, cheers.

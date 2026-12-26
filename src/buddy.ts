@@ -1,7 +1,8 @@
-// He goes through the page with the reader. At the right edge he pulls the page up by a rope; when a work has
-// settled he lets go, jumps onto its picture, walks to the middle and does that work's job; then back to the rope.
-// Phones have no room at the edge: there he walks in along the top of each picture.
+// He goes through the page with the reader. At the right edge he pulls the page up by a rope; as soon as a work's
+// picture comes in he leaps onto it, rides it up and does that work's job; when it leaves he is back at the rope.
+// Phones have no room at the edge: there he leaps in from the side.
 import { bye, jobs, type Job } from './buddy-jobs';
+import { hopping } from './buddy-moves';
 import { screen } from './buddy-paint';
 import { blend, clamp, mix, rig, ROOM, smooth, STAND, type Pose } from './buddy-rig';
 
@@ -10,10 +11,9 @@ const TAU = Math.PI * 2;
 const GRIP = 46; // how far one pull goes, in his units
 const ROPE = 48; // the rope hangs this far to his left
 const PULL = 0.36; // rope per pixel scrolled
-const PACE = 430; // walking, pixels a second
 
 type Spot = { x: number; y: number };
-type Move = { kind: 'walk' | 'hop'; to: () => Spot; takes: number }; // to: asked every frame, for the page may move under him
+type Leap = { to: () => Spot; takes: number; midair: boolean }; // to: asked every frame, for the page moves under him
 
 export function buddy(sheets: HTMLElement[]) {
   const phone = matchMedia('(max-width: 760px)');
@@ -40,10 +40,11 @@ export function buddy(sheets: HTMLElement[]) {
   let scale = size();
   const wide = () => document.documentElement.clientWidth;
   const lane = (): Spot => ({ x: wide() - 60 * scale - 8, y: innerHeight - 5 });
-  function ledge(i: number) {
+  /** The middle of the top edge of a work's picture. */
+  function ledge(i: number): Spot {
     const picture = [...stage(i).querySelectorAll<HTMLElement>('.screen')].find((s) => s.offsetParent)!.getBoundingClientRect();
-    if (phone.matches) return { middle: { x: picture.width / 2, y: parseFloat(getComputedStyle(stage(i)).paddingTop) }, edge: { x: picture.width + 70, y: 0 } };
-    return { middle: { x: picture.left + picture.width / 2, y: picture.top }, edge: { x: picture.right - 34 * scale, y: picture.top } };
+    if (phone.matches) return { x: picture.width / 2, y: parseFloat(getComputedStyle(stage(i)).paddingTop) };
+    return { x: picture.left + picture.width / 2, y: picture.top };
   }
 
   // ---- what he is doing
@@ -51,15 +52,12 @@ export function buddy(sheets: HTMLElement[]) {
   let doing: Job | 'pull' | 'move' = 'pull';
   let work = -1; // the work he is at or going to
   let since = 0; // seconds in what he is doing
-  let moves: Move[] = [];
+  let leap: Leap | null = null;
   let from: Spot = at;
   let last: Pose = { ...STAND };
   let before: Pose = last; // the pose he had when he changed what he does
-  let steps = 0; // how far he has walked, in steps
   let heading = -1;
 
-  const hop = (a: Spot, to: () => Spot): Move => ({ kind: 'hop', to, takes: clamp(Math.hypot(to().x - a.x, to().y - a.y) / 1100, 0.5, 0.8) });
-  const walk = (a: Spot, to: () => Spot, pace = PACE): Move => ({ kind: 'walk', to, takes: Math.max(0.05, Math.abs(to().x - a.x) / pace) });
   let setOut = 0; // where the page was when he left the rope
   let left: { job: Job; t: number } | null = null; // the job he just walked away from: its props shrink away
   function start(next: typeof doing) {
@@ -68,54 +66,69 @@ export function buddy(sheets: HTMLElement[]) {
     since = 0;
     doing = next;
   }
-  function go(route: Move[]) {
-    moves = route;
+  /** Leaps from wherever he is, also out of another leap. */
+  function go(to: () => Spot) {
+    const midair = doing === 'move' && since > leap!.takes * 0.15 && since < leap!.takes * 0.85;
+    at = { x: at.x + last.x * scale, y: at.y };
+    last = { ...last, x: 0 };
     from = at;
+    // The faster the page goes, the quicker he is.
+    leap = { to, midair, takes: clamp(Math.hypot(to().x - at.x, to().y - at.y) / 1150, 0.42, 0.68) / (1 + clamp(speed / 5000, 0, 0.4)) };
     start('move');
   }
 
   // ---- the scroll
   let seenY = scrollY;
   let still = 9; // seconds since the page last moved
+  let speed = 0; // pixels a second
   let rope = 0;
   let wanted = 0; // the rope runs after the page, so a jump of the wheel stays smooth
   let effort = 0;
   let relaxed = 1;
 
-  /** The work whose picture is in plain view, or -1. The page may rest anywhere, not only at the top of a work. */
-  function inView() {
+  /** Where the next work, or the end of the works, covers this one. */
+  const covered = (i: number) => (i + 1 < sheets.length ? sheets[i + 1].getBoundingClientRect().top : sheets[i].parentElement!.getBoundingClientRect().bottom);
+
+  const RUSH = 750, RACE = 1800; // pixels a second
+  /** The work he belongs at, or -1 for the rope. */
+  function called() {
     if (phone.matches) return sheets.findLastIndex((_, i) => stage(i).getBoundingClientRect().top + 40 < innerHeight * 0.72);
     const tops = sheets.map((s) => s.getBoundingClientRect().top);
-    const i = tops.findLastIndex((top) => top < innerHeight * 0.55);
-    if (i < 0) return -1;
-    const covered = tops[i + 1] ?? sheets[i].parentElement!.getBoundingClientRect().bottom;
-    const { y } = ledge(i).middle;
-    return y > 150 * scale && y < innerHeight * 0.85 && covered > Math.max(y + 60, innerHeight * 0.45) ? i : -1;
+    const inside = (i: number) => i >= 0 && ledge(i).y > 150 * scale;
+    // While the page moves: from the moment a picture has come in until the next work starts to cover it.
+    let i = tops.findLastIndex((top) => top < innerHeight * 0.8);
+    if (i >= 0 && ledge(i).y > innerHeight * 0.74) i--;
+    if (inside(i) && covered(i) > innerHeight * 0.9) return speed < RACE ? i : -1; // racing past: he stays at the rope
+    if (still < 0.35) return -1;
+    // The page rests between two works: the one that shows more.
+    i = tops.findLastIndex((top) => top < innerHeight * 0.55);
+    return inside(i) && ledge(i).y < innerHeight * 0.85 && covered(i) > Math.max(ledge(i).y + 60, innerHeight * 0.45) ? i : -1;
   }
 
   function decide() {
-    const here = inView();
-    const middle = () => ledge(work).middle;
+    const here = called();
+    const spot = () => ledge(work);
     if (phone.matches) {
       if (here < 0 || here === work) return;
       work = here;
       host = stage(work);
       live(host);
-      at = { x: ledge(work).edge.x, y: middle().y };
-      return go([walk(at, middle)]);
+      at = { x: host.clientWidth + 70, y: spot().y };
+      last = { ...STAND };
+      return go(spot);
     }
-    const n = work < 0 ? here : work;
-    const corner = () => ledge(n).edge;
-    if (work < 0 && here >= 0 && still > 0.4) {
+    if (here >= 0 && here !== work) {
       work = here;
       setOut = scrollY;
-      // Called back before he was off the picture: he just turns round.
-      return go(Math.abs(at.y - corner().y) < 3 ? [walk(at, middle)] : [hop(at, corner), walk(corner(), middle)]);
+      return go(spot);
     }
-    if (work >= 0 && (Math.abs(scrollY - setOut) > 60 || (here !== work && still > 0.25))) {
-      const onTop = doing !== 'move' || moves[0]?.kind === 'walk';
+    if (here >= 0) setOut = still > 0.35 ? setOut : scrollY;
+    if (here < 0 && work >= 0 && Math.abs(scrollY - setOut) > 40) {
+      // In a hurry there is no time for the rope: he waits and leaps straight onto the next picture.
+      const { y } = ledge(work);
+      if (speed > RUSH && speed < RACE && y > 150 * scale && covered(work) > y) return;
       work = -1;
-      return go(onTop && at.x < corner().x - 4 ? [walk(at, corner, 1050), hop(corner(), lane)] : [hop(at, lane)]);
+      return go(lane);
     }
     const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 6;
     if (doing === 'pull' && end && still > 0.25) start(bye);
@@ -141,31 +154,6 @@ export function buddy(sheets: HTMLElement[]) {
     p.hy = mix(p.hy, -61.5 + Math.sin(t * 1.8) * 0.8, calm); p.lean = mix(p.lean, Math.sin(t * 0.7) * 1.6, calm); p.tilt += calm * Math.sin(t * 0.55) * 4;
     return p;
   }
-  function walking(): Pose {
-    const p = { ...STAND };
-    const foot = (k: number) => {
-      const u = k - Math.floor(k);
-      return u < 0.55 ? [mix(14, -14, u / 0.55), 0, 0] : [mix(-14, 14, smooth((u - 0.55) / 0.45)), -Math.sin(((u - 0.55) / 0.45) * Math.PI) * 11, Math.sin(((u - 0.55) / 0.45) * Math.PI) * 24];
-    };
-    const [a, b] = [foot(steps), foot(steps + 0.5)];
-    const swing = Math.cos(steps * TAU) * 15;
-    return Object.assign(p, {
-      ax: -4 + a[0] * heading, ay: a[1], at: a[2] * heading, bx: 4 + b[0] * heading, by: b[1], bt: b[2] * heading,
-      toeA: heading, toeB: heading, kneeA: heading, kneeB: heading,
-      hy: -60.5 + Math.cos(steps * TAU * 2) * 1.8, lean: heading * 4, look: heading * 0.95, tilt: Math.sin(steps * TAU) * 2,
-      lx: -25 - swing * heading, ly: -58 - Math.abs(swing) * 0.4, rx: 25 + swing * heading, ry: -58 - Math.abs(swing) * 0.4,
-    });
-  }
-  function hopping(k: number): Pose {
-    const crouch = smooth(k / 0.12) * (1 - smooth((k - 0.16) / 0.12)) + smooth((k - 0.86) / 0.06) * (1 - smooth((k - 0.93) / 0.07));
-    const air = smooth((k - 0.14) / 0.16) * (1 - smooth((k - 0.72) / 0.16));
-    return Object.assign({ ...STAND }, {
-      hy: -62 + crouch * 17, look: heading * 0.7, lean: heading * 7 * air, open: air,
-      lx: mix(-34, -50, air), ly: mix(-68, -160, air), rx: mix(34, 50, air), ry: mix(-68, -160, air),
-      ax: mix(-14, -17, air), ay: -17 * air, bx: mix(14, 13, air), by: -9 * air, at: -20 * air, bt: 16 * air,
-    });
-  }
-
   // ---- one frame
   const show = (id: string, on: boolean) => him.part[id] && (him.part[id].style.display = on ? '' : 'none');
   let shown: Job | null = null;
@@ -187,13 +175,15 @@ export function buddy(sheets: HTMLElement[]) {
     const moved = scrollY - seenY;
     seenY = scrollY;
     still = Math.abs(moved) > 0.5 ? 0 : still + dt;
+    speed += (Math.abs(moved) / Math.max(dt, 0.001) - speed) * (1 - Math.exp(-dt * 9));
     since += dt;
     decide();
     if (phone.matches && (!host || host.getBoundingClientRect().bottom < 0 || host.getBoundingClientRect().top > innerHeight)) return;
 
     // The rope
     const limit = 5 * GRIP * scale;
-    wanted = clamp(wanted + moved * PULL, rope - limit, rope + limit);
+    if (doing === 'pull') wanted += moved * PULL; // it only runs through his hands
+    wanted = clamp(wanted, rope - limit, rope + limit);
     const run = (wanted - rope) * (1 - Math.exp(-dt * 11));
     rope += run;
     effort += (clamp(Math.abs(run) / dt / 420) - effort) * (1 - Math.exp(-dt * 7));
@@ -202,26 +192,23 @@ export function buddy(sheets: HTMLElement[]) {
     // Getting around
     let pose: Pose;
     if (doing === 'move') {
-      const m = moves[0];
-      const k = clamp(since / m.takes);
-      const reach = m.kind === 'hop' ? clamp((k - 0.15) / 0.72) : k;
-      const to = m.to();
-      const x = mix(from.x, to.x, reach);
-      if (Math.abs(to.x - from.x) > 1) heading = Math.sign(to.x - from.x);
-      steps += Math.abs(x - at.x) / (51 * scale);
-      at = { x, y: m.kind === 'walk' ? Math.max(to.y, phone.matches ? 0 : 150 * scale) : mix(from.y, to.y, smooth(reach)) - 4 * reach * (1 - reach) * 46 };
-      pose = m.kind === 'hop' ? hopping(k) : walking();
+      const { to, takes, midair } = leap!;
+      const k = clamp(since / takes);
+      const reach = midair ? clamp(k / 0.87) : clamp((k - 0.12) / 0.75);
+      const goal = to();
+      if (Math.abs(goal.x - from.x) > 1) heading = Math.sign(goal.x - from.x);
+      const high = 4 * reach * (1 - reach) * clamp(Math.abs(goal.x - from.x) * 0.16, 30, 90);
+      at = { x: mix(from.x, goal.x, reach), y: mix(from.y, goal.y, smooth(reach)) - high };
+      pose = hopping(k, heading, midair);
       if (k >= 1) {
-        moves.shift();
         from = at;
-        if (moves.length) start('move');
-        else start(work < 0 ? 'pull' : jobs[sheets[work].dataset.work!]);
+        start(work < 0 ? 'pull' : jobs[sheets[work].dataset.work!]);
       }
     } else if (doing === 'pull') {
       at = lane();
       pose = pulling(now / 1000);
     } else {
-      if (work >= 0) at = ledge(work).middle;
+      if (work >= 0) at = ledge(work);
       else at = lane();
       pose = { ...STAND };
       left = null;
@@ -233,7 +220,7 @@ export function buddy(sheets: HTMLElement[]) {
     last = blend(before, pose, smooth(since / 0.22));
     him.pose(last);
     himScreen.paint();
-    himBox.style.transform = `translate3d(${(at.x + ROOM[0] * scale).toFixed(2)}px, ${(at.y + ROOM[1] * scale).toFixed(2)}px, 0)`;
+    himBox.style.transform = `translate3d(${(at.x + (last.x + ROOM[0]) * scale).toFixed(2)}px, ${(at.y + ROOM[1] * scale).toFixed(2)}px, 0)`;
     if (!phone.matches) hang(dt);
   }
 
@@ -285,7 +272,7 @@ export function buddy(sheets: HTMLElement[]) {
     work = -1;
     at = lane();
     from = at;
-    moves = [];
+    leap = null;
     start('pull');
     left = null;
     props(null);

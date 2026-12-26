@@ -2,7 +2,8 @@
 import { art } from './buddy-art';
 
 export const STAND = {
-  y: 0, // lift off the ground
+  x: 0, y: 0, // where he stands from his spot; lift off the ground
+  turn: 0, // 0 faces us, -1 is seen from the side going left, 1 going right
   hx: 0, hy: -62, lean: 0, // hip, and the lean of the body in degrees
   tilt: 0, look: 0, // head: tilt in degrees; look -1 is left, 1 is right
   lx: -32, ly: -68, rx: 32, ry: -68, // hands
@@ -35,24 +36,23 @@ export function rig(svg: SVGSVGElement, props: { back: string; front: string; he
   const frame = `stroke="${INK}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="#fff"`;
   svg.innerHTML = `
     <g data-p="body" ${frame}>${props.back}
-      ${limb('a', 8.6)}${limb('b', 8.6)}
-      <path data-p="shoeA" d="${SHOE}"/><path data-p="shoeB" d="${SHOE}"/>
-      <g stroke-linecap="butt">${limb('sa', 20)}${limb('sb', 20)}</g>
+      ${['a', 'b'].map((s) => `<g data-p="leg${s}">${limb(s, 8.6)}<path data-p="shoe${s}" d="${SHOE}"/><g stroke-linecap="butt">${limb(`s${s}`, 20)}</g></g>`).join('')}
+      <path data-p="seat" stroke="none"/>
       <g data-p="torso">
-        <path d="M-21 8V-6H21V8Z" stroke="none"/>
         <path d="M-6.2 -69V-55H6.2V-69"/>
         <path fill="${INK}" d="M-25 -3L-22.5 -46Q-20 -59 -8 -61Q0 -53 8 -61Q20 -59 22.5 -46L25 -3Q0 0 -25 -3Z"/>
       </g>
       <g data-p="head">
-        <path d="${art.head[0]}" stroke="none"/><path d="${art.head[1]}" fill="${INK}" stroke="none"/>
+        <g data-p="side"><path d="${art.side[0]}" stroke="none"/><path d="${art.side[1]}" fill="${INK}" stroke="none"/></g>
+        <g data-p="face"><path d="${art.head[0]}" stroke="none"/><path d="${art.head[1]}" fill="${INK}" stroke="none"/>
         <g fill="none" stroke-width="1"><path data-p="temples"/><g data-p="lens"><circle cx="-13.4" cy="-159" r="6.8"/><circle cx="13.2" cy="-159" r="6.8"/><path d="M-6.6 -159H6.4"/></g></g>
-        <path data-p="mouth" stroke-width="1.6"/>
+        <path data-p="mouth" stroke-width="1.6"/></g>
         ${props.head}
       </g>
       ${props.front}
     </g>
     <g data-p="arms" ${frame}>
-      ${['r', 'l'].map((s) => `${limb(s, 8.6)}<path data-p="${s}s" fill="none" stroke-width="17" stroke-linecap="butt"/><circle data-p="${s}j" r="7.6" fill="${INK}"/><g data-p="${s}h"><circle data-p="${s}f" r="6.4"/>${s === 'r' ? `<path data-p="palm" d="${PALM}"/>` : ''}</g>`).join('')}
+      ${['r', 'l'].map((s) => `<g data-p="arm${s}">${limb(s, 8.6)}<path data-p="${s}s" fill="none" stroke-width="17" stroke-linecap="butt"/><circle data-p="${s}j" r="7.6" fill="${INK}"/><g data-p="${s}h"><circle data-p="${s}f" r="6.4"/>${s === 'r' ? `<path data-p="palm" d="${PALM}"/>` : ''}</g></g>`).join('')}
     </g>`;
   const part: Record<string, SVGElement> = {};
   svg.querySelectorAll<SVGElement>('[data-p]').forEach((el) => (part[el.dataset.p!] = el));
@@ -71,23 +71,39 @@ export function rig(svg: SVGSVGElement, props: { back: string; front: string; he
     return `M${at(s, s)}Q${at(s, e)} ${at(e, e)}`;
   };
 
+  // From the side, one arm and one leg are behind him.
+  let seen = 0;
+  function order(side: number) {
+    if (side === seen) return;
+    seen = side;
+    const behind = side > 0 ? ['armr', 'legb', 'lega'] : side < 0 ? ['arml', 'lega', 'legb'] : ['lega', 'legb'];
+    for (const id of behind) part.body.insertBefore(part[id], part.seat);
+    for (const id of ['armr', 'arml']) if (!behind.includes(id)) part.arms.append(part[id]);
+  }
+
   return {
     part, set,
     pose(p: Pose) {
+      const aside = Math.abs(p.turn);
+      const side = aside > 0.5 ? Math.sign(p.turn) : 0;
+      order(side);
       set('body', 'transform', `translate(0 ${n(p.y)})`);
       set('arms', 'transform', `translate(0 ${n(p.y)})`);
       const turn = (p.lean * Math.PI) / 180;
       const chest = (px: number, py: number): Point => [p.hx + px * Math.cos(turn) - py * Math.sin(turn), p.hy + px * Math.sin(turn) + py * Math.cos(turn)];
-      set('torso', 'transform', `translate(${n(p.hx)} ${n(p.hy)}) rotate(${n(p.lean)})`);
+      set('torso', 'transform', `translate(${n(p.hx)} ${n(p.hy)}) rotate(${n(p.lean)}) scale(${n(1 - aside * 0.34)} 1)`);
+      const hip = 11.6 * (1 - aside * 0.75), seat = hip + mix(8.4, 4.5, aside), low = p.hy + mix(5, 2, aside);
+      set('seat', 'd', `M${n(p.hx - seat)} ${n(low)}V${n(p.hy - 6)}H${n(p.hx + seat)}V${n(low)}Z`);
 
       for (const [leg, side, fx, fy, tilt, toe, knee] of [['a', -1, p.ax, p.ay, p.at, p.toeA, p.kneeA], ['b', 1, p.bx, p.by, p.bt, p.toeB, p.kneeB]] as const) {
-        const curve = bend([p.hx + side * 11.6, p.hy + 1], [fx, fy - 11], 52, [knee, -0.1]);
+        const tip = (tilt * Math.PI) / 180;
+        const curve = bend([p.hx + side * hip, p.hy + 1], [fx + Math.sin(tip) * 11, fy - Math.cos(tip) * 11], 52, [knee, -0.1]);
         set(`${leg}i`, 'd', line(curve)); set(`${leg}w`, 'd', line(curve));
         set(`s${leg}i`, 'd', line(curve, 0, 0.42)); set(`s${leg}w`, 'd', line(curve, 0, 0.385));
-        set(leg === 'a' ? 'shoeA' : 'shoeB', 'transform', `translate(${n(fx)} ${n(fy)}) rotate(${n(tilt)}) scale(${n(-(Math.abs(toe) < 0.35 ? Math.sign(toe || 1) * 0.35 : toe))} 1)`);
+        set(`shoe${leg}`, 'transform', `translate(${n(fx)} ${n(fy)}) rotate(${n(tilt)}) scale(${n(-(Math.abs(toe) < 0.35 ? Math.sign(toe || 1) * 0.35 : toe))} 1)`);
       }
       for (const [arm, side, hx, hy] of [['l', -1, p.lx, p.ly], ['r', 1, p.rx, p.ry]] as const) {
-        const curve = bend(chest(side * 19, -50), [hx, hy], 60, [side * 0.55, 0.83]);
+        const curve = bend(chest(side * 19 * (1 - aside * 0.8), -50), [hx, hy], 60, [mix(side * 0.55, -p.turn * 0.95, aside), mix(0.83, 0.3, aside)]);
         set(`${arm}i`, 'd', line(curve, 0.3)); set(`${arm}w`, 'd', line(curve, 0.3)); set(`${arm}s`, 'd', line(curve, 0, 0.44));
         set(`${arm}j`, 'transform', `translate(${curve[0].map(n).join(' ')})`);
         const [, elbow] = curve;
@@ -98,6 +114,9 @@ export function rig(svg: SVGSVGElement, props: { back: string; front: string; he
 
       const [hx, hy] = chest(0, -66);
       set('head', 'transform', `translate(${n(hx)} ${n(hy)}) rotate(${n(p.lean * 0.5 + p.tilt)}) translate(0 128)`);
+      part.side.style.display = side ? '' : 'none';
+      part.face.style.display = side ? 'none' : '';
+      set('side', 'transform', `scale(${side || 1} 1)`);
       const look = p.look * 8;
       set('lens', 'transform', `translate(${n(look)} 0)`);
       set('temples', 'd', `M-33 -161.5L${n(-20.2 + look)} -159.4M33 -161.5L${n(20 + look)} -159.4`);

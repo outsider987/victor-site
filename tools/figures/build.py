@@ -129,6 +129,7 @@ with Pool(6) as pool:
 # Parts for the jointed figure in src/buddy.ts, 213 units tall, feet at 0. His head comes without glasses and mouth: those move.
 parts = {
     "head": part("haul", (150, 38, 352, 220), [(191, 140, 323, 173), (244, 186, 270, 202)], 0.48, (257.9, 487.5)),
+    "side": part("things", (878, 36, 1053, 201), [(1042, 150, 1060, 201), (988, 197, 1053, 201)], 0.528, (968, 443.3)),  # looking right, glasses on
     "corgi": part("life-1", (283, 207, 497, 424), scale=0.4, origin=(390, 420)),
 }
 (ROOT / "src/buddy-art.ts").write_text(
