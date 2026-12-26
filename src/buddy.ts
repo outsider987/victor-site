@@ -81,6 +81,7 @@ export function buddy(sheets: HTMLElement[]) {
   let seenY = scrollY;
   let still = 9; // seconds since the page last moved
   let speed = 0; // pixels a second
+  let down = true; // which way it last went
   let rope = 0;
   let wanted = 0; // the rope runs after the page, so a jump of the wheel stays smooth
   let effort = 0;
@@ -95,10 +96,11 @@ export function buddy(sheets: HTMLElement[]) {
     if (phone.matches) return sheets.findLastIndex((_, i) => stage(i).getBoundingClientRect().top + 40 < innerHeight * 0.72);
     const tops = sheets.map((s) => s.getBoundingClientRect().top);
     const inside = (i: number) => i >= 0 && ledge(i).y > 150 * scale;
-    // While the page moves: from the moment a picture has come in until the next work starts to cover it.
+    // While the page moves: from the moment a picture has come in until the next work starts to cover it. Going up,
+    // from the moment the next work has uncovered it.
     let i = tops.findLastIndex((top) => top < innerHeight * 0.8);
     if (i >= 0 && ledge(i).y > innerHeight * 0.74) i--;
-    if (inside(i) && covered(i) > innerHeight * 0.9) return speed < RACE ? i : -1; // racing past: he stays at the rope
+    if (inside(i) && covered(i) > innerHeight * (down ? 0.9 : 0.45)) return speed < RACE ? i : -1; // racing past: he stays at the rope
     if (still < 0.35) return -1;
     // The page rests between two works: the one that shows more.
     i = tops.findLastIndex((top) => top < innerHeight * 0.55);
@@ -126,7 +128,7 @@ export function buddy(sheets: HTMLElement[]) {
     if (here < 0 && work >= 0 && Math.abs(scrollY - setOut) > 40) {
       // In a hurry there is no time for the rope: he waits and leaps straight onto the next picture.
       const { y } = ledge(work);
-      if (speed > RUSH && speed < RACE && y > 150 * scale && covered(work) > y) return;
+      if (speed > RUSH && speed < RACE && y > 150 * scale && y < innerHeight * 0.85 && covered(work) > y) return;
       work = -1;
       return go(lane);
     }
@@ -175,6 +177,7 @@ export function buddy(sheets: HTMLElement[]) {
     const moved = scrollY - seenY;
     seenY = scrollY;
     still = Math.abs(moved) > 0.5 ? 0 : still + dt;
+    if (Math.abs(moved) > 0.5) down = moved > 0;
     speed += (Math.abs(moved) / Math.max(dt, 0.001) - speed) * (1 - Math.exp(-dt * 9));
     since += dt;
     decide();
