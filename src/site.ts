@@ -127,8 +127,8 @@ export const experience = {
   title: { en: 'Experience', zh: '經歷' } as L,
   // months draws the bar to scale, 0 where the years are not known; story is what the little man says about it
   jobs: [
-    { org: { en: 'Taiwan Army', zh: '陸軍' } as L, role: { en: 'Vehicle Commander', zh: '裝甲兵車長' } as L, when: { en: 'Armor, Corporal', zh: '下士退伍' } as L, me: ['tank'], months: 0, color: '#6f7f5c',
-      story: { en: 'Before I wrote code I was a career soldier. I commanded an armored vehicle and answered for its crew.', zh: '寫程式之前，我是職業軍人。陸軍裝甲兵，當車長，一台車和車上的人都歸我管。' } as L },
+    { org: { en: 'Taiwan Army', zh: '陸軍' } as L, role: { en: 'Tank Commander', zh: '戰車車長' } as L, when: { en: 'Armor, Corporal', zh: '下士退伍' } as L, me: ['tank'], months: 0, color: '#6f7f5c',
+      story: { en: 'Before I wrote code I was a career soldier. I commanded a tank and answered for its crew.', zh: '寫程式之前，我是職業軍人，在陸軍當戰車車長。一台戰車和車上的人都歸我管。' } as L },
     { org: 'ULIC TEK', role: { en: 'Software Engineer', zh: '軟體工程師' } as L, when: '2018 – 2021', me: ['flask', 'crt'], months: 42, color: '#b9c0c4',
       story: { en: 'I studied chemistry, then wrote C++ that works on images and gave old desktop programs a web interface.', zh: '我念化學，結果跑去寫 C++ 處理影像，還幫舊的桌面軟體加上網頁介面。' } as L },
     { org: 'Paradromix', role: { en: 'Frontend Engineer', zh: '前端工程師' } as L, when: '2021 – 2022', me: [], months: 7, color: '#7d888e',

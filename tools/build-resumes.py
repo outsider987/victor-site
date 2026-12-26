@@ -198,7 +198,7 @@ def render_resume(resume):
       {''.join(order)}
       <section><h2>TECHNICAL SKILLS</h2>{skills}</section>
       <section><h2>EDUCATION AND MILITARY SERVICE</h2><p><strong>Bachelor of Chemistry</strong>, Chia Nan University of Pharmacy and Science, graduated 2017</p>
-      <p><strong>Taiwan Army, Armor</strong>: military academy graduate and career soldier; vehicle commander, discharged as Corporal</p></section>
+      <p><strong>Taiwan Army, Armor</strong>: military academy graduate and career soldier; tank commander, discharged as Corporal</p></section>
     </main></body></html>"""
 
 
