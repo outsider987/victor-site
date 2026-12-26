@@ -26,14 +26,18 @@ h2 { font-size: 25px; font-weight: 600; } h3 { margin: 40px 0 6px; font-size: 18
 #console { position: absolute; left: 0; top: 56px; width: 1280px; height: 744px; background: #0f1011; transform-origin: 0 0; overflow: hidden; }
 /* Second half: how the team built that same button with AI agents. */
 #ai { position: absolute; inset: 56px 0 0; }
-.step { position: absolute; left: 40px; width: 430px; padding: 20px 0 0 62px; } .step b { display: block; font-size: 29px; } .step p { margin-top: 5px; font-size: 20px; color: #b9bfbd; }
-.step .tick { position: absolute; left: 0; top: 20px; }
+.step { position: absolute; left: 40px; width: 440px; padding: 14px 0 0 62px; } .step b { display: block; font-size: 28px; } .step p { margin-top: 3px; font-size: 19px; color: #b9bfbd; }
+.step .tick { position: absolute; left: 0; top: 14px; }
 .sheet { position: absolute; left: 540px; top: 56px; width: 680px; height: 560px; padding: 42px 48px; background: #f5f6f3; color: #15181a; font-size: 25px; } .sheet h2 { font-size: 35px; margin-bottom: 26px; } .sheet p { padding: 13px 0; border-top: 1.5px solid #d5d8d3; }
 .ok { position: absolute; right: 44px; bottom: 40px; padding: 12px 22px 12px 104px; background: #beff4b; color: #10120c; font-size: 24px; font-weight: 600; }
 .ok::before { content: ''; position: absolute; left: 12px; bottom: 6px; width: 78px; height: 80px; background: url(../../../public/ui/me-smile.svg) center / contain no-repeat; }
-.todo { display: flex; gap: 18px; align-items: center; } .todo .tick { width: 32px; height: 32px; border-radius: 4px; border-color: #15181a; } .todo .tick svg { width: 18px; }
+.lin { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; font-size: 21px; font-weight: 600; } .lin svg { width: 26px; fill: #5e6ad2; }
+#ticket h2 { font-size: 32px; margin-bottom: 20px; } #fluff { position: absolute; left: 48px; right: 48px; border: 0; color: #6b706d; line-height: 1.55; text-decoration: line-through; text-decoration-color: transparent; text-decoration-thickness: 3px; }
+#plain { position: absolute; left: 48px; right: 48px; } #plain p { display: grid; grid-template-columns: 124px 1fr; } .note { position: absolute; left: 48px; bottom: 40px; padding: 11px 18px; background: #5e6ad2; color: #fff; font-size: 22px; font-weight: 500; }
+#hooks { background: #191b1c; color: #e6e8e4; } #hooks h2 { font-size: 29px; } #hooks .hook { padding: 20px 0; border-top: 1.5px solid #35383a; } #hooks code { font: 500 22px 'JetBrains Mono', 'Noto Sans TC', monospace; } #hooks .no { display: flex; align-items: center; gap: 12px; margin-top: 9px; font-size: 22px; color: #ff8d7f; font-weight: 600; } #hooks .no i { font: 700 17px Inter, 'Noto Sans TC'; padding: 3px 10px; background: #cd3e31; color: #fff; }
+#back { position: absolute; left: 540px; top: 672px; display: flex; align-items: center; gap: 14px; padding: 11px 18px; background: #5e6ad2; font-size: 22px; font-weight: 500; } #back svg { width: 25px; fill: #fff; }
 #code { background: #191b1c; color: #e6e8e4; font: 500 22px/2 'JetBrains Mono', monospace; white-space: pre; } #code h2 { font: 600 24px/1.3 Inter, 'Noto Sans TC'; color: #beff4b; }
-#checks { position: absolute; left: 540px; top: 500px; } #checks div { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 23px; } #checks .tick { width: 34px; height: 34px; } #checks svg { width: 19px; }
+#checks { position: absolute; left: 540px; top: 484px; } #checks div { display: flex; align-items: center; gap: 16px; margin-top: 16px; font-size: 23px; } #checks .tick { width: 34px; height: 34px; } #checks svg { width: 19px; }
 /* ?phone: the still that phones get */
 .phone { width: 640px; } .phone header { height: 104px; gap: 18px; font-size: 22px; } .phone header b { min-width: 0; } .phone .score { font-size: 38px; padding: 4px 14px; } .phone #clock, .phone h3, .phone #logs, .phone #cursor { display: none; }
 .phone #tabs { display: none; } .phone #console { top: 0; width: 640px; height: 800px; } .phone main { grid-template-columns: 1fr; height: auto; } .phone .board { padding: 6px 24px 0; } .phone .row { grid-template-columns: 1fr 92px 92px 92px 116px; height: 70px; } .phone .row.head { height: 40px; } .phone aside { height: 236px; padding: 22px 28px; margin-top: 6px; } .phone .act { width: 104px; } .phone .who { margin-top: 14px; }
@@ -54,10 +58,15 @@ h2 { font-size: 25px; font-weight: 600; } h3 { margin: 40px 0 6px; font-size: 18
 <svg id="cursor" viewBox="0 0 24 24"><path d="M4 2v18l5-5 3 7 3-1-3-7h7z" fill="#fff" stroke="#000" stroke-width="1.2"/></svg>
 </div>
 <div id="ai">
+  <div class="sheet" id="ticket"><div class="lin"><svg viewBox="0 0 24 24"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></svg>Linear</div><h2 data-zh="關盤少了第二個人同意">Closing skips the second person</h2>
+    <p id="fluff" data-zh="為了提供更流暢、更全面的使用者體驗，我們致力於全方位優化關盤流程，賦能營運團隊……">To deliver a seamless and comprehensive experience, we aim to elevate the market closure journey and empower operators…</p>
+    <div id="plain"><p><b data-zh="問題">Problem</b><span data-zh="一個人就能關盤">One person can close a market</span></p><p><b data-zh="證據">Proof</b><span data-zh="20:36 的紀錄只有甲">The 20:36 record shows only A</span></p><p><b data-zh="要做的">Needed</b><span data-zh="第二個人同意才能關">A second person has to agree</span></p></div>
+    <span class="note" data-zh="AI 味拿掉，人和 agent 都看得懂">Fluff gone. People and agents can both use it</span></div>
   <div class="sheet" id="spec"><h2 data-zh="規格：關盤">Spec: close a market</h2><p data-zh="要寫原因">It needs a reason</p><p data-zh="要第二個人同意，不能是同一個人">A second person agrees, never the same one</p><p data-zh="每一步都留紀錄">Every step is recorded</p><span class="ok" data-zh="人已核准">Approved by a person</span></div>
-  <div class="sheet" id="plan"><h2 data-zh="計畫：關盤">Plan: close a market</h2><p class="todo" data-zh="先改 API，檢查是不是同一個人">API first: check it is not the same person</p><p class="todo" data-zh="再改畫面，加上「等同意」">Then the screen: add “Waiting”</p><p class="todo" data-zh="最後寫測試">Tests last</p><span class="ok" data-zh="審過了，可以寫">Reviewed, go ahead</span></div>
   <div class="sheet" id="code"><h2 data-zh="agent 正在寫">Agent writing</h2><span></span></div>
+  <div class="sheet" id="hooks"><h2 data-zh="agent 想做的，hook 先看過">Hooks look before the agent acts</h2></div>
   <div id="checks"></div>
+  <div id="back"><svg viewBox="0 0 24 24"><path d="M2.886 4.18A11.982 11.982 0 0 1 11.99 0C18.624 0 24 5.376 24 12.009c0 3.64-1.62 6.903-4.18 9.105L2.887 4.18ZM1.817 5.626l16.556 16.556c-.524.33-1.075.62-1.65.866L.951 7.277c.247-.575.537-1.126.866-1.65ZM.322 9.163l14.515 14.515c-.71.172-1.443.282-2.195.322L0 11.358a12 12 0 0 1 .322-2.195Zm-.17 4.862 9.823 9.824a12.02 12.02 0 0 1-9.824-9.824Z"/></svg><span data-zh="結果寫回 Linear，下一個 agent 接手">Result goes back to Linear for the next agent</span></div>
 </div>
 <script src="scene.js"></script>
 <script>
@@ -117,14 +126,15 @@ function board_(t) {
 
 // ---- the second half
 const TICK = '<span class="tick"><svg viewBox="0 0 24 24"><path d="m4 13 5 5L20 6"/></svg></span>';
-const AI = 11.4, S = [0.5, 3.1, 5.3, 7.7].map((x) => AI + x), OUT = AI + 12, END = OUT + 1.6;
+const AI = 10.6, S = [0.4, 4.6, 6.9, 9.1, 12].map((x) => AI + x), OUT = AI + 17.2, END = OUT + 1.6, TEST = S[4];
 const steps = [
+  ['Linear', say('People and agents swap tasks here, in plain words', '人和 agent 在這裡交接任務，話要講白')],
   [say('Spec', '規格'), say('A person approves it first', '人先核准，才往下做')],
-  [say('Plan', '計畫'), say('Reviewed before any code', '審過才能寫程式')],
   [say('Code', '程式'), say('Agents follow one set of skills', 'agent 照同一套 skills 寫')],
+  ['Hooks', say('Stop a wrong move before it happens', '做錯之前先擋下來')],
   [say('Test', '測試'), say('An agent uses the real screen, a person decides what is a bug', 'agent 打開真的畫面點一遍，是不是問題由人決定')],
-].map(([name, line], i) => { const el = document.createElement('div'); el.className = 'step'; el.style.top = `${44 + i * 146}px`; el.innerHTML = `${TICK}<b>${name}</b><p>${line}</p>`; $('#ai').append(el); return el; });
-document.querySelectorAll('.todo').forEach((el) => (el.innerHTML = TICK + `<span>${el.textContent}</span>`));
+].map(([name, line], i) => { const el = document.createElement('div'); el.className = 'step'; el.style.top = `${44 + i * 126}px`; el.innerHTML = `${TICK}<b>${name}</b><p>${line}</p>`; $('#ai').append(el); return el; });
+$('#hooks').innerHTML += [['read .env', say('Passwords stay unread', '密碼不准讀')], [say('one file, 1,200 lines', '一個檔案 1,200 行'), say('Split it up', '拆開再寫')], [say('“a seamless experience”', '「打造無縫的使用體驗」'), say('Say it plainly', '有 AI 味，講人話')]].map(([a, b]) => `<div class="hook"><code>${a}</code><div class="no"><i>${say('STOP', '擋下')}</i>${b}</div></div>`).join('');
 $('#checks').innerHTML = [say('One person alone is refused', '只有一個人，關不掉'), say('A second person closes it', '第二個人同意，才關掉'), say('The record shows both', '紀錄有寫是哪兩個人')].map((x) => `<div>${TICK}<span>${x}</span></div>`).join('');
 const CODE = `closeMarket(id, reason, askedBy)
 
@@ -137,22 +147,36 @@ await record.add(id, reason,
 function mark(el, on) { el.style.background = on ? '#beff4b' : ''; el.style.borderColor = on ? '#beff4b' : ''; el.firstChild.style.opacity = on ? 1 : 0; }
 const show = (el, t, from, to) => { const k = part(t, from, from + 0.4) - part(t, to, to + 0.3); el.style.opacity = k; el.style.transform = `translateY(${(1 - part(t, from, from + 0.5)) * 26}px)`; };
 function draw(t) {
-  const inside = part(t, AI - 0.1, AI + 0.3) - part(t, OUT, OUT + 0.4), testing = t >= S[3];
+  const inside = part(t, AI - 0.1, AI + 0.3) - part(t, OUT, OUT + 0.4), testing = t >= TEST;
   const on = t >= AI && t < OUT ? 1 : 0; [...$('#tabs').children].forEach((el, i) => (el.className = i === on ? 'on' : ''));
   $('#ai').style.opacity = inside;
   // While testing, the agent runs the first half again on a small copy of the screen.
-  board_(t < AI + 0.4 ? Math.min(t, CLOSED) : testing && t < OUT ? Math.min(CLOSED, 3.7 + (t - S[3]) * 1.75) : CLOSED);
+  board_(t < AI + 0.4 ? Math.min(t, CLOSED) : testing && t < OUT ? Math.min(CLOSED, 3.7 + (t - TEST) * 1.75) : CLOSED);
   const small = testing ? 1 - part(t, OUT, OUT + 0.9) : 0;
   $('#console').style.transform = `translate(${540 * small}px, ${40 * small}px) scale(${1 - 0.45 * small})`;
   $('#console').style.outline = small ? '3px solid #55595a' : ''; $('#console').style.zIndex = testing ? 2 : 0;
-  $('#console').style.opacity = testing ? part(t, S[3], S[3] + 0.4) : 1 - part(t, AI - 0.1, AI + 0.3);
-  steps.forEach((el, i) => { const done = i < 3 ? S[i + 1] - 0.5 : OUT - 0.9; el.style.opacity = t >= S[i] ? 1 : 0.32; mark(el.firstChild, t >= done); });
-  show($('#spec'), t, S[0], S[1] - 0.2); show($('#plan'), t, S[1], S[2] - 0.2); show($('#code'), t, S[2], S[3] - 0.2);
-  [...$('#spec').querySelectorAll('p')].forEach((el, i) => (el.style.opacity = part(t, S[0] + 0.3 + i * 0.3, S[0] + 0.6 + i * 0.3)));
-  document.querySelectorAll('.todo .tick').forEach((el, i) => mark(el, t >= S[1] + 0.5 + i * 0.3));
-  [['#spec', S[1] - 0.95], ['#plan', S[2] - 0.7]].forEach(([id, at]) => { const el = $(`${id} .ok`), k = part(t, at, at + 0.25); el.style.opacity = k; el.style.transform = `scale(${1.4 - 0.4 * k})`; });
-  $('#code span').textContent = CODE.slice(0, Math.round(CODE.length * clamp((t - S[2] - 0.2) / 1.7)));
-  $('#checks').style.opacity = testing ? 1 : 0; document.querySelectorAll('#checks .tick').forEach((el, i) => mark(el, t >= S[3] + [1.9, 3, 3.4][i]));
+  $('#console').style.opacity = testing ? part(t, TEST, TEST + 0.4) : 1 - part(t, AI - 0.1, AI + 0.3);
+  steps.forEach((el, i) => { const done = i < 4 ? S[i + 1] - 0.4 : TEST + 3.7; el.style.opacity = t >= S[i] ? 1 : 0.32; mark(el.firstChild, t >= done); });
+  ['#ticket', '#spec', '#code', '#hooks'].forEach((id, i) => show($(id), t, S[i], S[i + 1] - 0.2));
+  // The ticket: fluff is struck out, then three plain lines take its place.
+  const cut = S[0] + 1.3, gone = part(t, cut + 0.5, cut + 0.8); $('#fluff').style.opacity = 1 - gone; $('#fluff').style.textDecorationColor = t >= cut ? '#cd3e31' : 'transparent';
+  [...document.querySelectorAll('#plain p')].forEach((el, i) => (el.style.opacity = part(t, cut + 0.8 + i * 0.3, cut + 1.1 + i * 0.3))); $('.note').style.opacity = part(t, cut + 1.8, cut + 2.1);
+  [...$('#spec').querySelectorAll('p')].forEach((el, i) => (el.style.opacity = part(t, S[1] + 0.2 + i * 0.2, S[1] + 0.5 + i * 0.2)));
+  const stamp = part(t, S[2] - 1.2, S[2] - 0.95); $('#spec .ok').style.opacity = stamp; $('#spec .ok').style.transform = `scale(${1.4 - 0.4 * stamp})`;
+  document.querySelectorAll('.hook').forEach((el, i) => { const at = S[3] + 0.2 + i * 0.7; el.style.opacity = part(t, at, at + 0.2); el.lastChild.style.opacity = part(t, at + 0.35, at + 0.45); });
+  $('#back').style.opacity = part(t, TEST + 3.9, TEST + 4.2);
+  $('#code span').textContent = CODE.slice(0, Math.round(CODE.length * clamp((t - S[2] - 0.2) / 1.4)));
+  $('#checks').style.opacity = testing ? 1 : 0; document.querySelectorAll('#checks .tick').forEach((el, i) => mark(el, t >= TEST + [1.9, 3, 3.4][i]));
 }
-scene(END, draw);
+// [moment, seconds spent getting there]. Two moments side by side are a pause: time to read what is on the screen.
+const PACE = [
+  [AI, 14], // the console
+  [12.2, 1.6], [12.21, 2], [14.5, 2.3], [14.51, 3.2], // ticket: the fluff, then the plain lines
+  [16.2, 1.7], [16.21, 1.2], [16.9, 0.7], [16.91, 1.6], // spec, then its approval
+  [17.7, 0.8], [19.2, 2.8], [19.21, 1.4], // code
+  [20.4, 1.2], [20.41, 1.1], [21.1, 0.7], [21.11, 1.1], [21.8, 0.7], [21.81, 2.4], // each hook
+  [TEST, 0.8], [27.2, 7.4], [27.21, 1.8], [END, 2.2], // test, then back to the console
+];
+const paced = (t) => { let from = 0; for (const [to, takes] of PACE) { if (t < takes) return from + ((to - from) * t) / takes; t -= takes; from = to; } return END; };
+scene(PACE.reduce((sum, [, takes]) => sum + takes, 0), (t) => draw(paced(t)));
 </script>

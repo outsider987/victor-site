@@ -44,14 +44,17 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .hero__role { margin-top: 18px; font-size: clamp(22px, 2.2vw, 30px); font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
 .hero__line { margin-top: 8px; color: var(--ink-2); }
 .hero .links { margin-top: 26px; }
-.hero__me { position: relative; flex: none; width: clamp(150px, 16vw, 220px); }
+.hero__me { margin-right: auto; position: relative; flex: none; width: clamp(150px, 16vw, 220px); }
 .hero__me img { width: 100%; }
 .hero__me figcaption { margin-top: 8px; font-size: 15px; color: var(--ink-2); }
 
 /* His own drawings (public/ui/me-*.svg), traced, not redrawn. Pointing at the photo shows how he draws himself. */
 .hero__me .hero__drawn { position: absolute; left: 0; top: 0; aspect-ratio: 1; object-fit: contain; padding: 6px; background: #fff; opacity: 0; }
 .hero__me:hover .hero__drawn { opacity: 1; }
-.hero__peek { position: absolute; bottom: 0; left: 56%; width: clamp(110px, 12vw, 176px); }
+/* The little guy. Each drawing stands or sits on an edge that is already there. */
+.me { display: block; max-width: none; pointer-events: none; }
+.me--sit { position: absolute; z-index: 1; left: 70%; bottom: 0; height: clamp(124px, 13.2vw, 190px); transform: translateY(24.6%); }
+.me--gym { position: absolute; right: var(--gutter); bottom: 0; height: clamp(130px, 12.2vw, 176px); }
 
 /* Seven products side by side; the one pointed at opens up. */
 .strips { display: flex; gap: 6px; height: clamp(260px, 46svh, 520px); }
@@ -72,7 +75,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 }
 .work--dark { color: #fff; }
 .work__in { width: min(100% - 2 * var(--gutter), 1080px); display: grid; gap: 26px; }
-.work__text { max-width: 760px; text-wrap: pretty; }
+.work__text { max-width: min(760px, 100% - 190px); text-wrap: pretty; }
 .work__text h2 { margin-bottom: 14px; }
 .work__line { font-size: clamp(20px, 1.6vw, 23px); font-weight: 500; line-height: 1.38; margin-bottom: 8px; }
 .stack { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 20px; font-size: 17px; font-weight: 500; }
@@ -82,14 +85,18 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .work__open .i { margin-left: 5px; vertical-align: -0.1em; }
 .work__note { margin-top: 20px; font-size: 15px; }
 /* Beside the picture when the window is wide, above it when not. */
-.work .screen { width: min(100%, (100svh - 390px) * var(--ratio)); }
+/* He stands on the top edge of each picture. */
+.work { --me: clamp(100px, 18svh, 176px); }
+.stage { position: relative; padding-top: var(--me); width: min(100%, (100svh - 390px) * var(--ratio)); margin: calc(-1 * var(--me)) 0 0 auto; }
+.me--work { position: absolute; top: 0; right: 5%; height: var(--me); }
 @media (min-width: 1100px) and (min-aspect-ratio: 13/10) {
   .work__in {
     --text: clamp(300px, 25vw, 400px); --gap: clamp(36px, 4vw, 72px);
     width: auto; gap: var(--gap); align-items: center; justify-content: center;
-    grid-template-columns: var(--text) min(100vw - 2 * var(--gutter) - var(--text) - var(--gap), (100svh - 90px) * var(--ratio));
+    grid-template-columns: var(--text) min(100vw - 2 * var(--gutter) - var(--text) - var(--gap), (100svh - 80px - var(--me)) * var(--ratio));
   }
-  .work .screen { width: 100%; }
+  .stage { width: 100%; margin: 0; }
+  .work__text { max-width: none; }
 }
 .screen { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 6px; }
 .screen img, .screen video { width: 100%; }
@@ -99,25 +106,33 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 /* ---------------------------------------------------------------- the rest */
 .plain { position: relative; background: #fff; padding: clamp(80px, 13vh, 150px) var(--gutter) 0; }
 
-/* A change passes five gates; the password file never gets past the first. */
-.run { --me: clamp(150px, 14vw, 200px); margin-top: 56px; padding-right: var(--me); container-type: inline-size; }
-.run__track img { position: absolute; right: 12px; bottom: 0; width: calc(var(--me) - 44px); }
-.run__track { position: relative; margin-right: calc(-1 * var(--me)); height: 84px; border-bottom: 3px solid var(--ink); }
+/* A change passes five gates; the password file never gets past the first and the bug stops at the tests. */
+.run { --me: clamp(124px, 15vw, 216px); margin-top: 96px; padding-right: var(--me); container-type: inline-size; }
+.run__track { position: relative; height: 84px; margin-right: calc(-1 * var(--me)); border-bottom: 3px solid var(--ink); }
+.me--stamp { position: absolute; right: 6px; bottom: -2px; height: calc(var(--me) * 1.12); }
+.me--bug { position: absolute; left: -58px; top: -41px; height: 34px; }
+.me--robots { height: clamp(66px, 7.2vw, 104px); }
 .token { position: absolute; bottom: 12px; left: 0; padding: 7px 14px 8px; border-radius: 4px; font-size: 17px; font-weight: 700; line-height: 1.2; background: var(--ink); color: #fff; }
-.token--code { transform: translateX(calc(100cqw - 100%)); background: var(--ok); }
+.token--code { position: absolute; left: 0; bottom: -2px; transform: translateX(calc(100cqw - 100% + 44px)); }
 .token--secret { background: var(--no); transform: translateX(-1px); }
-.gates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 24px; }
+.gates { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 clamp(16px, 1.7vw, 24px); }
 .gate { position: relative; padding: 22px 12px 0 0; margin-left: 84px; }
-.gate + .gate { margin-left: 40px; }
+.gate + .gate { margin-left: clamp(8px, 4.6vw - 40px, 40px); }
 .gate::before { content: ''; position: absolute; left: -14px; top: -63px; width: 5px; height: 80px; background: var(--ok); }
 .gate p { margin-top: 6px; font-size: 17px; line-height: 1.35; color: var(--ink-2); text-wrap: balance; }
 
-.tools { margin-top: 48px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 44px 16px; }
+.desk { position: absolute; right: var(--gutter); top: clamp(48px, 7vh, 90px); display: flex; align-items: flex-end; gap: 18px; }
+.me--sleep { height: 132px; } .me--mug { height: 56px; } .me--plant { height: 84px; }
+.tools { margin-top: 84px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 44px 16px; }
 .tools li { display: grid; justify-items: center; gap: 12px; font-size: 15px; color: var(--ink-2); text-align: center; }
 .tools svg { width: 42px; height: 42px; fill: var(--ink); }
 
 /* Time at each job, drawn to scale. Short stays carry their label above the bar. */
-.jobs { margin-top: 128px; display: flex; gap: 4px; }
+/* Chemistry student, image processing, then on his way: standing on the bar below. */
+.path { position: relative; height: 216px; }
+.path .me { position: absolute; bottom: -3px; height: 158px; }
+.me--flask { left: 0; } .me--crt { left: 15%; } .path .me--walk { left: 62%; }
+.jobs { margin-top: 0; display: flex; gap: 4px; }
 .job { position: relative; flex: var(--months) 1 0; min-width: 0; }
 .job__bar { display: block; height: 56px; background: var(--color); transform-origin: 0 50%; }
 .job__text { margin-top: 14px; }
@@ -128,7 +143,8 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .jobs + .also { margin-top: 44px; }
 
 .end { position: relative; background: #fff; padding: clamp(110px, 20vh, 220px) var(--gutter) 64px; }
-.end__me { position: absolute; right: var(--gutter); bottom: 0; width: clamp(130px, 14.5vw, 240px); }
+.me--bye { position: absolute; right: var(--gutter); bottom: 0; height: clamp(190px, 21vw, 330px); }
+.me--plane { height: 92px; margin: 0 0 14px 4px; }
 .end__note { margin-top: 14px; font-size: 16px; color: var(--ink-2); }
 .end__mail { font-size: clamp(24px, 6.3vw, 92px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 28px; }
 .end__mail a { text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
@@ -144,7 +160,10 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .strip:nth-child(7) .strip__pic { animation-delay: 0.3s; }
   @keyframes rise { from { clip-path: inset(100% 0 0); } to { clip-path: inset(0); } }
 
-  .js .run:not(.is-seen) .token { transform: none; background: var(--ink); }
+  .js .run:not(.is-seen) .token, .js .run:not(.is-seen) .token--code { transform: none; }
+  .js .run:not(.is-seen) .token { background: var(--ink); }
+  .is-seen .me--robots { animation: walk 0.36s 1.5s steps(2, jump-none) 9 alternate; transform-origin: 50% 100%; }
+  @keyframes walk { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg) translateY(-3px); } }
   .js .run:not(.is-seen) .token--code { opacity: 0; }
   .js .run:not(.is-seen) .gate::before { background: #cfd4d6; }
   .is-seen .token--secret { animation: refused 1.5s both; }
@@ -157,7 +176,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
     50% { transform: translateX(-10px); }
     100% { transform: translateX(-1px); background: var(--no); }
   }
-  @keyframes pass { 0% { transform: none; background: var(--ink); opacity: 0; } 8% { opacity: 1; } 92% { background: var(--ink); } }
+  @keyframes pass { 0% { transform: none; opacity: 0; } 8% { opacity: 1; } }
   @keyframes open { from { background: #cfd4d6; } }
   @keyframes refuse { 0%, 30% { background: #cfd4d6; } 35%, 85% { background: var(--no); } }
 
@@ -183,20 +202,27 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .strip__name { display: none; }
   .work { position: relative; height: auto; padding: 44px 0 36px; }
   .work__in { width: calc(100% - 2 * var(--gutter)); }
-  .work .screen { width: 100%; }
+  .work { --me: 112px; }
+  .stage { width: 100%; margin-top: -8px; }
+  .work__text { max-width: none; }
   .screen img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
   .screen video { display: none; }
-  .hero__peek { left: auto; right: var(--gutter); }
-  .end__me { position: static; margin-bottom: 18px; }
-  .run { margin-top: 32px; padding-right: 0; }
-  .run__track { display: none; }
+  .me--sit { left: auto; right: 14px; height: 92px; }
+  .me--gym { right: auto; bottom: auto; left: 156px; top: 28px; height: 112px; }
+  .me--bye { position: static; height: 190px; margin-bottom: 18px; }
+  .me--plane { display: none; }
+  .desk { gap: 10px; } .me--sleep { height: 96px; } .me--mug { height: 38px; } .me--plant { height: 58px; }
+  .path { height: 150px; } .path .me { height: 108px; } .me--crt { left: 27%; } .path .me--walk { left: 64%; }
+  .run { margin-top: 64px; padding-right: 0; }
+  .run__track { margin: 0 0 30px; } .token--secret, .me--bug { display: none; }
+  .token--code, .js .run:not(.is-seen) .token--code { left: 30px; transform: none; } .me--robots { height: 78px; } .me--stamp { right: 0; height: 128px; }
   .gates { grid-template-columns: 1fr; gap: 26px; }
   .gate, .gate + .gate { margin-left: 0; padding: 0 0 0 20px; }
   .gate::before { left: 0; top: 0; height: 100%; }
-  .tools { grid-template-columns: repeat(4, 1fr); gap: 30px 8px; font-size: 13px; }
+  .tools { margin-top: 48px; grid-template-columns: repeat(4, 1fr); gap: 30px 8px; font-size: 13px; }
   .tools li { font-size: 13px; gap: 9px; }
   .tools svg { width: 34px; height: 34px; }
-  .jobs { margin-top: 32px; display: grid; gap: 26px; }
+  .jobs { margin-top: 0; display: grid; gap: 26px; }
   .job__bar { width: calc(var(--months) / 48 * 100%); height: 26px; }
   .job__text, .job--short .job__text, .job--short:last-child .job__text { position: static; margin-top: 10px; text-align: left; }
 }

@@ -12,6 +12,8 @@ const tool = (name: string) => {
   if (!logo.has(name)) throw new Error(`No logo for ${name}: add it to tools/build-logos.mjs`);
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${logo.get(name)}"/></svg>${esc(name)}`;
 };
+// Line drawings in public/ui/me. They repeat what the text says, so they stay silent to a screen reader.
+const me = (name: string, cls = name) => `<img class="me me--${cls}" src="ui/me/${name}.svg" alt="" loading="lazy" decoding="async">`;
 const out = 'target="_blank" rel="noopener"';
 
 const links = `<a href="${person.resume}" ${out}>${t(site.resume)}</a>
@@ -44,7 +46,7 @@ function hero() {
         <img class="hero__drawn" src="ui/me-smile.svg" alt="" width="1456" height="1480">
         <figcaption>${t(person.aside)}</figcaption>
       </figure>
-      <img class="hero__peek" src="ui/me-peek.svg" alt="" width="1100" height="784">
+      ${me('gym')}${me('sit')}
     </div>
     <ul class="strips">${strips}
     </ul>
@@ -73,18 +75,21 @@ function work(w: Work) {
           ${w.link ? `<a class="work__open" href="${w.link}" ${out}>${t(site.visit)}${arrow}</a>` : ''}
           ${w.note ? `<p class="work__note">${t(w.note)}</p>` : ''}
         </div>
-        ${w.drawn ? screen(w, 'en') + screen(w, 'zh') : screen(w)}
+        <div class="stage">
+          ${me(w.id, 'work')}
+          ${w.drawn ? screen(w, 'en') + screen(w, 'zh') : screen(w)}
+        </div>
       </div>
     </section>`;
 }
 
 function agentSection() {
   const gates = agents.gates.map((g, i) => `
-        <li class="gate" style="--i:${i}"><h3>${g.name}</h3><p>${t(g.line)}</p></li>`).join('');
+        <li class="gate" style="--i:${i}">${g.name === 'Tests' ? me('bug') : ''}<h3>${g.name}</h3><p>${t(g.line)}</p></li>`).join('');
   return `<section class="plain" id="agents" aria-labelledby="agents-title">
       <h2 id="agents-title">${t(agents.title)}</h2>
       <div class="run" data-seen>
-        <div class="run__track" aria-hidden="true"><span class="token token--secret">${agents.secret}</span><span class="token token--code">${t(agents.change)}</span><img src="ui/me-stand.svg" alt="" width="1016" height="1808" loading="lazy"></div>
+        <div class="run__track" aria-hidden="true"><span class="token token--secret">${agents.secret}</span><span class="token--code">${me('robots')}</span>${me('stamp')}</div>
         <ol class="gates">${gates}
         </ol>
       </div>
@@ -96,6 +101,7 @@ function toolSection() {
         <li>${tool(name)}</li>`).join('');
   return `<section class="plain" id="tools" aria-labelledby="tools-title">
       <h2 id="tools-title">${t(toolsTitle)}</h2>
+      <div class="desk">${me('sleep')}${me('mug')}${me('plant')}</div>
       <ul class="tools">${items}
       </ul>
     </section>`;
@@ -109,6 +115,7 @@ function experienceSection() {
         </li>`).join('');
   return `<section class="plain" id="experience" aria-labelledby="experience-title">
       <h2 id="experience-title">${t(experience.title)}</h2>
+      <div class="path">${me('flask')}${me('crt')}${me('walk')}</div>
       <ol class="jobs" data-seen>${jobs}
       </ol>
       <p class="also">${t(experience.education)}</p>
@@ -128,7 +135,7 @@ export function renderBody() {
     ${experienceSection()}
   </main>
   <footer class="end">
-    <img class="end__me" src="ui/me-wave.svg" alt="" width="1612" height="1984" loading="lazy">
+    ${me('bye')}${me('plane')}
     <p class="end__mail"><a href="mailto:${person.email}">${person.email}</a></p>
     <p class="links">${links}</p>
     <p class="end__note">${t(site.drawings)}</p>

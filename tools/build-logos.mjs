@@ -6,6 +6,7 @@ const LOGOS = [
   ['Node.js', 'nodedotjs'], ['NestJS', 'nestjs'], ['Express', 'express'], ['Go', 'go'], ['NATS', 'natsdotio'], ['Socket.IO', 'socketdotio'], ['LINE', 'line'], ['Nginx', 'nginx'],
   ['PostgreSQL', 'postgresql'], ['MySQL', 'mysql'], ['SQLite', 'sqlite'], ['Redis', 'redis'], ['ClickHouse', 'clickhouse'], ['MongoDB', 'mongodb'], ['AWS', 'amazonwebservices'], ['Google Cloud', 'googlecloud'],
   ['Cloudflare', 'cloudflare'], ['Docker', 'docker'], ['Kubernetes', 'kubernetes'], ['Claude Code', 'claude', 15], ['Codex', 'openai'], ['Gemini', 'googlegemini'], ['OpenCV', 'opencv'], ['Unity', 'unity'],
+  ['Linear', 'linear'], ['Figma', 'figma'], ['MCP', 'modelcontextprotocol', 15], ['Cursor', 'cursor', 15], ['Angular', 'angular'], ['C++', 'cplusplus'], ['Linux', 'linux'],
 ];
 const rows = await Promise.all(
   LOGOS.map(async ([name, slug, version = 13]) => {
