@@ -17,7 +17,7 @@ function applyLang(lang: Lang) {
     /* private mode: the choice just lasts for this visit */
   }
 }
-langButtons.forEach((b) => b.addEventListener('click', () => applyLang(b.dataset.lang as Lang)));
+langButtons.forEach((b) => b.addEventListener('click', () => (applyLang(b.dataset.lang as Lang), follow())));
 applyLang(root.dataset.lang === 'zh' ? 'zh' : 'en');
 
 // ---------------------------------------------------------------- recordings
@@ -31,7 +31,7 @@ let playing: HTMLVideoElement | null = null;
 function follow() {
   const line = innerHeight * 0.5;
   const here = worksEnd.getBoundingClientRect().top > line ? anchors.filter((a) => a.getBoundingClientRect().top <= line).pop() : undefined;
-  const video = still.matches ? null : (here?.nextElementSibling?.querySelector('video') ?? null);
+  const video = still.matches ? null : ([...(here?.nextElementSibling?.querySelectorAll('video') ?? [])].find((v) => v.offsetParent) ?? null); // the one in the language shown
   if (video === playing) return;
   playing?.pause();
   playing = video;

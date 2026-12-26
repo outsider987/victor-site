@@ -2,10 +2,10 @@
 import { writeFileSync } from 'node:fs';
 
 const LOGOS = [
-  ['TypeScript', 'typescript'], ['React', 'react'], ['Next.js', 'nextdotjs'], ['Vue', 'vuedotjs'], ['Nuxt', 'nuxtdotjs'], ['Node.js', 'nodedotjs'],
-  ['NestJS', 'nestjs'], ['Go', 'go'], ['NATS', 'natsdotio'], ['PostgreSQL', 'postgresql'], ['MySQL', 'mysql'], ['Redis', 'redis'],
-  ['ClickHouse', 'clickhouse'], ['MongoDB', 'mongodb'], ['AWS', 'amazonwebservices'], ['Google Cloud', 'googlecloud'], ['Cloudflare', 'cloudflare'], ['Docker', 'docker'],
-  ['Kubernetes', 'kubernetes'], ['Claude Code', 'claude', 15], ['Codex', 'openai'], ['Gemini', 'googlegemini'], ['OpenCV', 'opencv'], ['Unity', 'unity'],
+  ['TypeScript', 'typescript'], ['React', 'react'], ['TanStack Query', 'reactquery'], ['Next.js', 'nextdotjs'], ['Vue', 'vuedotjs'], ['Nuxt', 'nuxtdotjs'], ['three.js', 'threedotjs'], ['Vite', 'vite'],
+  ['Node.js', 'nodedotjs'], ['NestJS', 'nestjs'], ['Express', 'express'], ['Go', 'go'], ['NATS', 'natsdotio'], ['Socket.IO', 'socketdotio'], ['LINE', 'line'], ['Nginx', 'nginx'],
+  ['PostgreSQL', 'postgresql'], ['MySQL', 'mysql'], ['SQLite', 'sqlite'], ['Redis', 'redis'], ['ClickHouse', 'clickhouse'], ['MongoDB', 'mongodb'], ['AWS', 'amazonwebservices'], ['Google Cloud', 'googlecloud'],
+  ['Cloudflare', 'cloudflare'], ['Docker', 'docker'], ['Kubernetes', 'kubernetes'], ['Claude Code', 'claude', 15], ['Codex', 'openai'], ['Gemini', 'googlegemini'], ['OpenCV', 'opencv'], ['Unity', 'unity'],
 ];
 const rows = await Promise.all(
   LOGOS.map(async ([name, slug, version = 13]) => {

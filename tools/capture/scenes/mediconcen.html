@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><title>Mediconcen, drawn</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=block">
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 1280px; height: 800px; overflow: hidden; background: #eff3f8; color: #1c2b4a; font: 400 20px/1.35 Roboto, 'Noto Sans TC', sans-serif; font-variant-numeric: tabular-nums; }
+nav { display: flex; align-items: center; gap: 44px; height: 76px; padding: 0 40px; background: #ff9584; font-size: 23px; font-weight: 500; color: #7a2b1f; }
+nav span { padding: 22px 0 18px; border-bottom: 5px solid transparent; }
+nav .on { color: #1c1014; border-color: #1c1014; font-weight: 700; }
+.claim { position: absolute; left: 40px; font-size: 18px; font-weight: 500; color: #56637c; }
+.page { position: absolute; left: 0; top: 0; width: 300px; height: 400px; padding: 26px; background: #fff; border: 2px solid #c6d0de; transform-origin: 0 0; }
+.page u { display: block; height: 13px; margin-bottom: 17px; background: #ccd6e3; } .page u:first-child { width: 55%; height: 24px; background: var(--c); }
+#doc { position: absolute; left: 196px; top: 108px; width: 448px; height: 656px; padding: 34px 36px; background: #fff; border: 1px solid #c6d0de; }
+#doc h1 { font-size: 27px; } #doc p { color: #56637c; }
+.item { position: absolute; left: 24px; width: 398px; display: flex; justify-content: space-between; padding: 9px 12px; font-size: 21px; border: 2.5px solid transparent; }
+#sum { border-top-color: #1c2b4a; font-weight: 700; }
+#sign { position: absolute; left: 32px; bottom: 34px; } #sign svg { display: block; width: 160px; height: 58px; fill: none; stroke: #33436a; stroke-width: 3; stroke-linecap: round; }
+#stamp { position: absolute; right: 34px; bottom: 54px; width: 134px; height: 134px; border: 5px double #b9372a; border-radius: 50%; color: #b9372a; display: grid; place-items: center; text-align: center; font-weight: 700; font-size: 20px; line-height: 1.15; transform: rotate(-14deg); }
+#stampbox { position: absolute; right: 24px; bottom: 44px; width: 156px; height: 156px; border: 4px solid #e08a00; }
+#scan { position: absolute; left: 0; width: 100%; height: 3px; background: #ff6f59; box-shadow: 0 -26px 34px 8px rgb(255 111 89 / .22); }
+section { position: absolute; left: 686px; top: 108px; width: 554px; }
+.r { display: grid; grid-template-columns: 1fr 118px 172px; align-items: center; height: 66px; border-bottom: 1.5px solid #d3dbe6; font-size: 22px; } .r.h { height: 44px; font-size: 18px; color: #56637c; }
+.r span:nth-child(2) { text-align: right; } .r span:nth-child(3) { justify-self: end; }
+.code { padding: 5px 12px; background: #ffd9d1; font-weight: 500; font-size: 20px; }
+.total { font-weight: 700; } .good { color: #14794a; font-weight: 700; }
+.flag { margin-top: 24px; padding: 20px 24px; background: #fff; border-left: 0; font-size: 21px; } .flag b { display: block; font-size: 24px; margin-bottom: 3px; } #person { background: #ffe2a8; }
+/* ?phone: the still that phones get */
+.phone { width: 640px; } .phone nav { padding: 0 28px; } .phone #pages, .phone #doc { display: none; } .phone section { left: 28px; top: 92px; width: 584px; } .phone .r { height: 72px; } .phone .r.h { height: 52px; }
+</style>
+<nav id="steps"><span data-zh="拆開">Split</span><span data-zh="讀出來">Read</span><span data-zh="對給付">Match</span><span data-zh="檢查">Check</span></nav>
+<div id="pages"></div>
+<div id="doc">
+  <h1 data-zh="海港診所">Harbour Clinic</h1><p data-zh="收據">Receipt</p><div id="items"></div>
+  <div id="sign"><svg viewBox="0 0 160 58"><path d="M6 40C22 4 34 6 30 34s22-30 30-18-14 34 4 22 14-28 28-20-6 28 10 20 22-22 46-14"/></svg><p data-zh="醫師">Doctor</p></div>
+  <div id="stamp"></div><div id="stampbox"></div><div id="scan"></div>
+</div>
+<section>
+  <div class="r h"><span data-zh="項目">Item</span><span data-zh="金額">Amount</span><span data-zh="給付項目">Benefit</span></div><div id="rows"></div>
+  <div class="flag" id="doctor"><b data-zh="醫師：留空">Doctor: left empty</b><span data-zh="簽名認不出來，不猜。">The signature can't be read, so no guess.</span></div>
+  <div class="flag" id="person"><b data-zh="轉給人看">Sent to a person</b><span data-zh="有別家保險公司的已付章。">Another insurer's “paid” stamp is on it.</span></div>
+</section>
+<script src="scene.js"></script>
+<script>
+const END = 13.2, OPEN = 2.7, READ = 3.4, LINE = 0.62, MATCH = 6.7, SUM = 8.4, DOC = 9.2, STAMP = 10.4;
+const items = [[say('Consultation', '診症'), 500, say('Outpatient', '門診')], [say('Blood test', '驗血'), 645, say('Lab', '化驗')], [say('X-ray', 'X 光'), 250, say('Imaging', '影像')], [say('Medicine', '藥費'), 180, say('Drugs', '藥物')]];
+const money = (n) => '$' + n.toLocaleString('en');
+const total = items.reduce((a, i) => a + i[1], 0);
+$('#stamp').innerHTML = say('PAID<br>other<br>insurer', '他家保險<br>已付');
+$('#items').innerHTML = [...items, [say('Total', '合計'), total]].map((i, n) => `<div class="item" ${n === items.length ? 'id="sum"' : ''} style="top:${134 + n * 62}px"><span>${i[0]}</span><span>${money(i[1])}</span></div>`).join('');
+$('#rows').innerHTML = items.map((i) => `<div class="r"><span>${i[0]}</span><span>${money(i[1])}</span><span class="code">${i[2]}</span></div>`).join('') + `<div class="r total"><span>${say('Total', '合計')}</span><span>${money(total)}</span><span class="good">${say('Adds up', '加總正確')}</span></div>`;
+// Seven scans in one pile; each belongs to one of three claims.
+const owner = [0, 1, 0, 2, 1, 2, 2], tint = ['#ff9584', '#5a93d6', '#4aa77c'], seen = [0, 0, 0];
+$('#pages').innerHTML = [0, 1, 2].map((c) => `<p class="claim" style="top:${108 + c * 222}px">${say('Claim', '理賠')} ${c + 1}</p>`).join('') + owner.map((c) => `<div class="page" style="--c:${tint[c]}">${'<u></u>'.repeat(9)}</div>`).join('');
+const pages = [...document.querySelectorAll('.page')].map((el, i) => ({ el, i, c: owner[i], n: seen[owner[i]]++ }));
+const boxes = [...document.querySelectorAll('.item')], out = [...document.querySelectorAll('#rows .r')];
+function draw(t) {
+  const step = t < READ ? 0 : t < MATCH ? 1 : t < SUM ? 2 : 3; [...$('#steps').children].forEach((s, i) => (s.className = i === step ? 'on' : ''));
+  pages.forEach(({ el, i, c, n }) => {
+    const k = part(t, 0.7 + i * 0.16, 1.6 + i * 0.16), s = 1.25 + (0.3 - 1.25) * k;
+    const x = 430 + i * 14, y = 150 + i * 14, x1 = 40 + n * 13, y1 = 140 + c * 222 + n * 13;
+    el.style.transform = `translate(${x + (x1 - x) * k}px, ${y + (y1 - y) * k}px) scale(${s})`; el.style.zIndex = k > 0 && k < 1 ? 30 : 10 - n + (k ? 0 : i);
+  });
+  document.querySelectorAll('.claim').forEach((el, c) => (el.style.opacity = part(t, 1.4 + c * 0.2, 1.8 + c * 0.2)));
+  const open = part(t, OPEN, OPEN + 0.5); $('#doc').style.opacity = open; $('#doc').style.clipPath = `inset(0 0 ${100 - open * 100}% 0)`; $('section').style.opacity = open;
+  const reading = t > READ && t < READ + LINE * 5 + 0.1; $('#scan').style.opacity = reading ? 1 : 0; $('#scan').style.top = `${130 + clamp((t - READ) / (LINE * 5)) * 312}px`;
+  boxes.slice(0, -1).forEach((el, n) => { const at = READ + LINE * (n + 0.8); el.style.borderColor = t >= at ? '#ff6f59' : 'transparent'; });
+  out.forEach((el, n) => {
+    const at = READ + LINE * (n + 0.8), k = part(t, at, at + 0.35);
+    [0, 1].forEach((c) => { el.children[c].style.opacity = k; el.children[c].style.transform = `translateX(${(k - 1) * 46}px)`; });
+    const m = n < items.length ? MATCH + n * 0.34 : SUM, j = part(t, m, m + 0.3); el.children[2].style.opacity = j; el.children[2].style.transform = `scale(${0.8 + 0.2 * j})`;
+  });
+  $('#sign').style.outline = t >= DOC ? '3px solid #e08a00' : ''; $('#sign').style.outlineOffset = '6px';
+  $('#stampbox').style.opacity = part(t, STAMP, STAMP + 0.3); $('#stampbox').style.transform = `scale(${1.3 - 0.3 * part(t, STAMP, STAMP + 0.4)})`;
+  [['#doctor', DOC], ['#person', STAMP + 0.5]].forEach(([id, at]) => { const k = part(t, at, at + 0.4); $(id).style.opacity = k; $(id).style.transform = `translateY(${(1 - k) * 18}px)`; });
+}
+scene(END, draw);
+</script>

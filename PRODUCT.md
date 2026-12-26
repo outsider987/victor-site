@@ -36,7 +36,10 @@ A senior full-stack engineer (8+ years, since 2018) whose work spans real-time o
 - **Language:** English primary with a Traditional Chinese toggle.
 - **Featured works (user-selected):** CypherLab, Mediconcen, 開票所 (vote), 3C換金所 (3ccash.com), 天鳳宮 / 勇氣媽祖 (courage-mazu.com), 西遊傳奇 (xiyou-demo, replaced Sandstorm God on 2026-12-26), BetCorgi.
 - **Not featured:** the comics site (scrapes copyrighted content). Matchbook and HoldBook were offered and not selected this round.
-- **Little text (user, 2026-12-26):** don't put every fact on the screen; that is what makes a page smell of AI. Show the product, a drawing or a logo instead. One line per work. Nothing showy.
+- **Little text (user, 2026-12-26):** don't put every fact on the screen; that is what makes a page smell of AI. Show the product, a drawing or a logo instead. Nothing showy.
+- **Each work answers three things (user, 2026-12-26):** what it is for, what Victor did on it, and the tech, as logos. One or two plain sentences, no more.
+- **CypherLab and Mediconcen are drawn animations (user, 2026-12-26):** `tools/capture/scenes`, made-up data, only what the public résumé already says. No screenshots of either product on the page.
+- **BetCorgi was a team project:** by its git log Victor did the screens of several games (Blackjack, Stairs, Space Dice, Ring, Tower, Cryptos) and the deposit dialogs. Never say he made all of it.
 - **AI collaboration section (user's explicit request):** how Victor runs projects with AI agents must be on the site.
 - **西遊傳奇:** the line names what Victor made: the art, the math and the Go server. Nothing more (user, 2026-12-26).
 - **No generated demo videos:** the three old MP4s in git history were AI-made, with garbled interface text. Recordings come from the real products (`tools/capture/clips.py`).

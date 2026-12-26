@@ -1,5 +1,6 @@
 """Record short loops of the public works running: python3 tools/capture/clips.py [id ...]
-Needs Playwright, Chrome and ffmpeg. Writes public/works/<id>/clip.mp4 and poster.webp."""
+Needs Playwright, Chrome, ffmpeg and ImageMagick. Writes public/works/<id>/clip.mp4 and poster.webp.
+CypherLab and Mediconcen are not public: their clips are drawn in scenes/, with made-up data, once per language."""
 import base64
 import math
 import sys
@@ -53,8 +54,19 @@ def hide_alerts(page):
     page.wait_for_timeout(1500)  # the first frame must be painted without them
 
 
-# id: (address, viewport height at 1280 wide, set up, act while recording)
+SCENES = (Path(__file__).parent / "scenes").as_uri()
+
+
+def play(page):
+    page.evaluate("play()")
+
+
+# id: (address, viewport height at 1280 wide, set up, act while recording[, seconds])
 CLIPS = {
+    "cypherlab": (f"{SCENES}/cypherlab.html", 800, None, play, 14),
+    "cypherlab.zh": (f"{SCENES}/cypherlab.html?lang=zh", 800, None, play, 14),
+    "mediconcen": (f"{SCENES}/mediconcen.html", 800, None, play, 14.6),
+    "mediconcen.zh": (f"{SCENES}/mediconcen.html?lang=zh", 800, None, play, 14.6),
     "vote": ("https://vote.outsider987.workers.dev/?source=replay&mode=mayor&t=0.5&intro=0&c=63000", 800, hide_alerts, lambda p: p.mouse.click(50, 762)),
     "3ccash": ("https://3ccash.com/", 800, dismiss, glide(1500)),
     "temple": ("https://courage-mazu.com/shop", 800, dismiss, glide(1100)),
@@ -64,7 +76,9 @@ CLIPS = {
 
 
 def record(browser, name):
-    url, height, before, during = CLIPS[name]
+    url, height, before, during, seconds = (*CLIPS[name], SECONDS)[:5]
+    work, _, lang = name.partition(".")
+    end = f".{lang}" if lang else ""
     page = browser.new_page(viewport={"width": 1280, "height": height}, device_scale_factor=1.25, locale="zh-TW")
     page.goto(url, wait_until="load", timeout=45000)
     page.wait_for_timeout(5000)
@@ -82,12 +96,12 @@ def record(browser, name):
     cdp.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": 1600, "maxHeight": 1000})
     if during:
         during(page)
-    page.wait_for_timeout(SECONDS * 1000)
+    page.wait_for_timeout(seconds * 1000)
     cdp.remove_listener("Page.screencastFrame", on_frame)
     cdp.send("Page.stopScreencast")
     page.close()
-    assert len(frames) > SECONDS * 8, f"{name}: only {len(frames)} frames"
-    out = ROOT / "public/works" / name / "clip.mp4"
+    assert len(frames) > seconds * 8, f"{name}: only {len(frames)} frames"
+    out = ROOT / "public/works" / work / f"clip{end}.mp4"
     out.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         lines = []
@@ -96,10 +110,18 @@ def record(browser, name):
             hold = frames[i + 1][0] - at if i + 1 < len(frames) else 1 / 30
             lines.append(f"file '{i}.jpg'\nduration {max(hold, 0.001):.4f}")
         (Path(tmp) / "list.txt").write_text("\n".join(lines))
-        run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", f"{tmp}/list.txt", "-t", str(SECONDS),
+        run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-i", f"{tmp}/list.txt", "-t", str(seconds),
              "-vf", "fps=30,scale=1600:-2:flags=lanczos,format=yuv420p", "-c:v", "libx264", "-preset", "slow",
              "-crf", "29", "-movflags", "+faststart", "-an", str(out)], check=True)
-        run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-frames:v", "1", "-quality", "84", str(out.with_name("poster.webp"))], check=True)
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-frames:v", "1", "-quality", "84", str(out.with_name(f"poster{end}.webp"))], check=True)
+    if url.startswith(SCENES):
+        page = browser.new_page(viewport={"width": 640, "height": 800})
+        page.goto(f"{url}{'&' if '?' in url else '?'}phone")
+        page.wait_for_timeout(1500)
+        page.screenshot(path=f"{tmp}.png")
+        page.close()
+        run(["convert", f"{tmp}.png", "-strip", "-quality", "84", str(out.with_name(f"phone{end}.webp"))], check=True)
+        Path(f"{tmp}.png").unlink()
     print(name, len(frames), "frames", f"{math.ceil(out.stat().st_size / 1024)} KB", flush=True)
 
 

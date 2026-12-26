@@ -8,13 +8,12 @@ const convert = (...args) => execFileSync('convert', args, { stdio: 'inherit' })
 const WEBP = ['-strip', '-quality', '84'];
 
 // Small copies for the strips on the first screen.
-for (const still of ['cypherlab/markets', 'mediconcen/portal', 'vote/poster', '3ccash/poster', 'temple/poster', 'xiyou/poster', 'betcorgi/poster']) {
+for (const still of ['cypherlab/poster', 'mediconcen/poster', 'vote/poster', '3ccash/poster', 'temple/poster', 'xiyou/poster', 'betcorgi/poster']) {
   convert(`${OUT}${still}.webp`, '-resize', '1024x', ...WEBP, `${OUT}${still}@1k.webp`);
 }
 // Phones get a 4:5 cut of the part worth seeing, or a real phone capture (live-sites.mjs).
+// clips.py already makes the two drawn ones.
 for (const [from, crop, to] of [
-  [`${OUT}cypherlab/markets.webp`, '720x900+40+30', 'cypherlab/phone'],
-  [`${OUT}mediconcen/portal.webp`, '880x1100+560+150', 'mediconcen/phone'],
   [`${OUT}vote/poster.webp`, '640x800+90+170', 'vote/phone'],
   [`${OUT}xiyou/poster.webp`, '720x900+330+0', 'xiyou/phone'],
   [`${CAP}casino-m.png`, '1170x1462+0+0', 'betcorgi/phone'],

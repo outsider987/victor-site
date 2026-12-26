@@ -1,13 +1,17 @@
 // Renders the page from site.ts at build time, so every word ships as real HTML.
 // Both languages are in the page; CSS shows the active one and hides the other from assistive tech.
 import { logos } from './logos.ts';
-import { agents, experience, person, site, toolsTitle, works, type L, type Work } from './site.ts';
+import { agents, experience, person, site, toolsTitle, works, type L, type Lang, type Work } from './site.ts';
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const t = (l: L) => `<span class="t" lang="en">${esc(l.en)}</span><span class="t" lang="zh-Hant">${esc(l.zh)}</span>`;
 const label = (l: L) => `aria-label="${esc(l.en)}" data-label-en="${esc(l.en)}" data-label-zh="${esc(l.zh)}"`;
 const arrow = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
-const small = (src: string) => (/(poster|markets|portal)\.webp$/.test(src) ? src.replace('.webp', '@1k.webp') : src);
+const logo = new Map(logos);
+const tool = (name: string) => {
+  if (!logo.has(name)) throw new Error(`No logo for ${name}: add it to tools/build-logos.mjs`);
+  return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${logo.get(name)}"/></svg>${esc(name)}`;
+};
 const out = 'target="_blank" rel="noopener"';
 
 const links = `<a href="${person.resume}" ${out}>${t(site.resume)}</a>
@@ -17,7 +21,7 @@ const links = `<a href="${person.resume}" ${out}>${t(site.resume)}</a>
 function hero() {
   const strips = works.map((w) => `
       <li class="strip"><a href="#${w.id}">
-        <span class="strip__pic"><img src="${small(w.image)}" alt="" style="object-position:${w.focus} 50%" width="${w.size[0]}" height="${w.size[1]}" decoding="async"></span>
+        <span class="strip__pic"><img src="works/${w.id}/poster@1k.webp" alt="" style="object-position:${w.focus} 50%" width="${w.size[0]}" height="${w.size[1]}" decoding="async"></span>
         <span class="strip__name">${esc(w.name)}</span>
       </a></li>`).join('');
   return `<header class="hero" id="top">
@@ -45,23 +49,29 @@ function hero() {
   </header>`;
 }
 
-function work(w: Work) {
+function screen(w: Work, lang?: Lang) {
   const [width, height] = w.size;
-  const picture = `<picture><source media="(max-width: 760px)" srcset="${w.phone}" width="640" height="800"><img src="${w.image}" alt="${esc(`${w.name}. ${w.line.en}`)}" width="${width}" height="${height}" loading="lazy" decoding="async"></picture>`;
-  const screen = w.clip
-    ? `<button type="button" class="screen" ${label(site.play)}>${picture}<video src="${w.clip}" width="${width}" height="${height}" muted loop playsinline preload="none"></video></button>`
-    : `<div class="screen">${picture}</div>`;
+  const file = (name: string, ext: string) => `works/${w.id}/${name}${lang === 'zh' ? '.zh' : ''}.${ext}`;
+  return `<button type="button" class="screen t"${lang ? ` lang="${lang === 'zh' ? 'zh-Hant' : 'en'}"` : ''} ${label(site.play)}>
+          <picture><source media="(max-width: 760px)" srcset="${file('phone', 'webp')}" width="640" height="800"><img src="${file('poster', 'webp')}" alt="${esc(`${w.name}. ${w.line[lang ?? 'en']}`)}" width="${width}" height="${height}" loading="lazy" decoding="async"></picture>
+          <video src="${file('clip', 'mp4')}" width="${width}" height="${height}" muted loop playsinline preload="none"></video>
+        </button>`;
+}
+
+function work(w: Work) {
   // The anchor sits before the section: a sticky section already on screen is no scroll target.
   return `<span class="anchor" id="${w.id}"></span>
-    <section class="work${w.dark ? ' work--dark' : ''}" style="--ground:${w.ground};--ratio:${width / height}" aria-labelledby="${w.id}-name">
+    <section class="work${w.dark ? ' work--dark' : ''}" style="--ground:${w.ground};--ratio:${w.size[0] / w.size[1]}" aria-labelledby="${w.id}-name">
       <div class="work__in">
-        <div class="work__head">
+        <div class="work__text">
           <h2 id="${w.id}-name">${esc(w.name)}</h2>
-          <p>${t(w.line)}</p>
+          <p class="work__line">${t(w.line)}</p>
+          <p>${t(w.mine)}</p>
+          <ul class="stack">${w.stack.map((name) => `<li>${tool(name)}</li>`).join('')}</ul>
           ${w.link ? `<a class="work__open" href="${w.link}" ${out}>${t(site.visit)}${arrow}</a>` : ''}
+          ${w.note ? `<p class="work__note">${t(w.note)}</p>` : ''}
         </div>
-        ${screen}
-        ${w.note ? `<p class="work__note">${t(w.note)}</p>` : ''}
+        ${w.drawn ? screen(w, 'en') + screen(w, 'zh') : screen(w)}
       </div>
     </section>`;
 }
@@ -80,8 +90,8 @@ function agentSection() {
 }
 
 function toolSection() {
-  const items = logos.map(([name, path]) => `
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>${esc(name)}</li>`).join('');
+  const items = logos.map(([name]) => `
+        <li>${tool(name)}</li>`).join('');
   return `<section class="plain" id="tools" aria-labelledby="tools-title">
       <h2 id="tools-title">${t(toolsTitle)}</h2>
       <ul class="tools">${items}

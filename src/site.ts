@@ -20,81 +20,90 @@ export const site = {
   resume: { en: 'Résumé', zh: '履歷' } as L,
   email: { en: 'Email', zh: '寄信' } as L,
   visit: { en: 'Open', zh: '打開' } as L,
-  play: { en: 'Play or pause the recording', zh: '播放或暫停錄影' } as L,
+  play: { en: 'Play or pause', zh: '播放或暫停' } as L,
 };
 
 export type Work = {
   id: string;
   name: string;
-  line: L;
+  line: L; // what it is for
+  mine: L; // what Victor made of it
+  stack: string[]; // names from logos.ts
   note?: L; // only what a viewer would otherwise get wrong about the picture
   link?: string;
   ground: string; // taken from the product's own screen
   dark?: boolean; // the ground needs light text
-  image: string; // the still, and the clip's first frame
   size: [width: number, height: number];
-  clip?: string;
-  phone: string;
+  drawn?: boolean; // an animation from tools/capture/scenes, one per language
   focus: string; // which part of the still shows in its narrow strip on the first screen
 };
+
+const drawn: L = { en: 'Drawn for this page. The data is made up.', zh: '這是照著重畫的動畫，資料是假的。' };
 
 export const works: Work[] = [
   {
     id: 'cypherlab',
     name: 'CypherLab',
-    line: { en: 'Back office for live sports betting', zh: '即時體育博彩的營運後台' },
-    note: { en: 'Development data', zh: '開發環境的資料' },
-    ground: '#26292b', dark: true,
-    image: 'works/cypherlab/markets.webp', size: [1760, 1100], phone: 'works/cypherlab/phone.webp', focus: '38%',
+    line: { en: 'Back office for live sports betting. Odds move with the match, and closing a market takes a second person.', zh: '體育博彩的營運後台。賠率跟著比賽跳，要關盤得有第二個人同意。' },
+    mine: { en: 'I built the React console and worked on the Go services behind it.', zh: '我做 React 操作畫面，也寫後面的 Go 服務。' },
+    stack: ['React', 'TypeScript', 'Go', 'NATS', 'PostgreSQL', 'ClickHouse', 'Kubernetes'],
+    note: drawn, drawn: true,
+    ground: '#2b2f31', dark: true, size: [1600, 1000], focus: '37%',
   },
   {
     id: 'mediconcen',
     name: 'Mediconcen',
-    line: { en: 'Hong Kong insurance claims, with an LLM pipeline reading the documents', zh: '香港醫療保險理賠，用 LLM 讀單據' },
-    note: { en: 'Demo data', zh: '示範資料' },
-    ground: '#ffc4b8',
-    image: 'works/mediconcen/portal.webp', size: [2048, 1280], phone: 'works/mediconcen/phone.webp', focus: '46%',
+    line: { en: 'Health insurance claims in Hong Kong. An LLM sorts the scanned papers, reads the amounts and matches each item to a benefit.', zh: '香港的醫療保險理賠。LLM 把掃描的單據分好、讀出金額，再對到給付項目。' },
+    mine: { en: 'I built its core stages, and the systems clinics and insurers use around it.', zh: '我做這套流程的核心步驟，還有診所和保險公司用的系統。' },
+    stack: ['NestJS', 'TypeScript', 'React', 'Gemini', 'Google Cloud', 'PostgreSQL', 'Kubernetes'],
+    note: drawn, drawn: true,
+    ground: '#ffc4b8', size: [1600, 1000], focus: '27%',
   },
   {
     id: 'vote',
     name: '開票所',
-    line: { en: "Taiwan's election results on a 3D map", zh: '台灣選舉的 3D 開票地圖' },
-    note: { en: '2022 replay with simulated counts along the way. Not an official site.', zh: '2022 年重播，中途票數是模擬的，非官方網站' },
+    line: { en: "Taiwan's local elections as a 3D map. The paper piles grow as votes are counted, and a red stamp means someone has won.", zh: '把地方選舉開票做成 3D 地圖。票開越多紙堆越高，蓋上紅章就是當選。' },
+    mine: { en: 'I made all of it, from the map to the program that collects the counts.', zh: '從地圖到抓票數的程式，都是我做的。' },
+    stack: ['TypeScript', 'three.js', 'Vite', 'Node.js', 'Cloudflare'],
+    note: { en: '2022 replay with simulated counts along the way. Not an official site.', zh: '2022 年重播，中途票數是模擬的，非官方網站。' },
     link: 'https://vote.outsider987.workers.dev/?source=replay',
-    ground: '#c9d3ce',
-    image: 'works/vote/poster.webp', size: [1600, 1000], clip: 'works/vote/clip.mp4', phone: 'works/vote/phone.webp', focus: '24%',
+    ground: '#c9d3ce', size: [1600, 1000], focus: '24%',
   },
   {
     id: '3ccash',
     name: '3C換金所',
-    line: { en: 'Electronics buyback store with quotes over LINE', zh: '3C 收購店，用 LINE 估價' },
+    line: { en: 'A shop that buys used phones, laptops and cameras. A LINE bot asks about the item, then the owner makes an offer.', zh: '收購二手手機、筆電和相機的店。LINE 機器人先問好機況，店長再報價。' },
+    mine: { en: 'I built the site, the admin and the bot.', zh: '官網、後台和機器人都是我做的。' },
+    stack: ['Nuxt', 'Vue', 'Cloudflare', 'LINE'],
     link: 'https://3ccash.com',
-    ground: '#bfe3cb',
-    image: 'works/3ccash/poster.webp', size: [1600, 1000], clip: 'works/3ccash/clip.mp4', phone: 'works/3ccash/phone.webp', focus: '78%',
+    ground: '#bfe3cb', size: [1600, 1000], focus: '78%',
   },
   {
     id: 'temple',
     name: '勇氣媽祖',
-    line: { en: "A temple's shop, building fund and calendar", zh: '宮廟的商城、建廟基金和行事曆' },
+    line: { en: "A temple's site. People sign in with LINE to shop, give to the building fund and join events.", zh: '宮廟的網站。信眾用 LINE 登入，就能買東西、捐建廟基金、報名活動。' },
+    mine: { en: 'I built the site, and the admin for orders and stock.', zh: '網站，還有管訂單和庫存的後台，都是我做的。' },
+    stack: ['Nuxt', 'Vue', 'Cloudflare', 'LINE'],
     link: 'https://courage-mazu.com',
-    ground: '#f3cfa4',
-    image: 'works/temple/poster.webp', size: [1600, 1000], clip: 'works/temple/clip.mp4', phone: 'works/temple/phone.webp', focus: '84%',
+    ground: '#f3cfa4', size: [1600, 1000], focus: '84%',
   },
   {
     id: 'xiyou',
     name: '西遊傳奇',
-    line: { en: 'Slot game. I made the art, the math and the Go server', zh: '老虎機，美術、數值和 Go 伺服器都是自己做的' },
+    line: { en: 'A slot game from Journey to the West. Winning symbols vanish and new ones drop in.', zh: '西遊記的老虎機。中獎的圖會消掉，上面再掉新的下來。' },
+    mine: { en: 'I made the art, the math and the Go server.', zh: '美術、數值和 Go 伺服器都是我做的。' },
+    stack: ['TypeScript', 'Go', 'PostgreSQL'],
     link: 'https://xiyou-demo.outsider987.workers.dev/',
-    ground: '#4a1518', dark: true,
-    image: 'works/xiyou/poster.webp', size: [1600, 900], clip: 'works/xiyou/clip.mp4', phone: 'works/xiyou/phone.webp', focus: '4%',
+    ground: '#4a1518', dark: true, size: [1600, 900], focus: '4%',
   },
   {
     id: 'betcorgi',
     name: 'BetCorgi',
-    line: { en: 'Twenty casino games played with virtual points', zh: '二十款遊戲，只用虛擬點數' },
+    line: { en: 'Twenty small casino games played for points, not money.', zh: '二十款賭場小遊戲，只玩點數，不碰錢。' },
+    mine: { en: 'On a team, I built the screens for several of them, such as Blackjack and Space Dice. Later I added a Go server that settles the bets.', zh: '團隊專案。我做其中幾款的畫面，像 21 點和 Space Dice，後來再加上算輸贏的 Go 伺服器。' },
+    stack: ['Nuxt', 'Vue', 'Socket.IO', 'Go', 'SQLite'],
     link: 'https://casino-ail.pages.dev',
-    ground: '#2b2363', dark: true,
-    image: 'works/betcorgi/poster.webp', size: [1600, 1000], clip: 'works/betcorgi/clip.mp4', phone: 'works/betcorgi/phone.webp', focus: '53%',
+    ground: '#2b2363', dark: true, size: [1600, 1000], focus: '53%',
   },
 ];
 
