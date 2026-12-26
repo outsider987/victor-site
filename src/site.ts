@@ -125,15 +125,17 @@ export const toolsTitle: L = { en: 'Tools', zh: '工具' };
 
 export const experience = {
   title: { en: 'Experience', zh: '經歷' } as L,
-  // months draws the bar to scale; story is what the little man says about it
+  // months draws the bar to scale, 0 where the years are not known; story is what the little man says about it
   jobs: [
-    { org: 'ULIC TEK', role: { en: 'Software Engineer', zh: '軟體工程師' } as L, when: '2018 – 2021', months: 42, color: '#b9c0c4',
+    { org: { en: 'Taiwan Army', zh: '陸軍' } as L, role: { en: 'Vehicle Commander', zh: '裝甲兵車長' } as L, when: { en: 'Armor, Corporal', zh: '下士退伍' } as L, me: ['tank'], months: 0, color: '#6f7f5c',
+      story: { en: 'Before I wrote code I was a career soldier. I commanded an armored vehicle and answered for its crew.', zh: '寫程式之前，我是職業軍人。陸軍裝甲兵，當車長，一台車和車上的人都歸我管。' } as L },
+    { org: 'ULIC TEK', role: { en: 'Software Engineer', zh: '軟體工程師' } as L, when: '2018 – 2021', me: ['flask', 'crt'], months: 42, color: '#b9c0c4',
       story: { en: 'I studied chemistry, then wrote C++ that works on images and gave old desktop programs a web interface.', zh: '我念化學，結果跑去寫 C++ 處理影像，還幫舊的桌面軟體加上網頁介面。' } as L },
-    { org: 'Paradromix', role: { en: 'Frontend Engineer', zh: '前端工程師' } as L, when: '2021 – 2022', months: 7, color: '#7d888e',
+    { org: 'Paradromix', role: { en: 'Frontend Engineer', zh: '前端工程師' } as L, when: '2021 – 2022', me: [], months: 7, color: '#7d888e',
       story: { en: 'I led the front end, and built an admin so people who don’t code could update the site themselves.', zh: '我帶前端，也做了一套後台，讓不會寫程式的人自己更新網站。' } as L },
-    { org: 'Mediconcen', role: { en: 'Senior Full-Stack Engineer', zh: '資深全端工程師' } as L, when: '2022 – 2026', months: 48, color: '#ff9584',
+    { org: 'Mediconcen', role: { en: 'Senior Full-Stack Engineer', zh: '資深全端工程師' } as L, when: '2022 – 2026', me: ['walk'], months: 48, color: '#ff9584',
       story: { en: 'I spent four years joining up the systems of clinics and insurers in Hong Kong. Then an LLM started reading the papers. When it isn’t sure, a person looks.', zh: '香港的診所和保險公司，系統都不一樣，我花了四年把它們接起來。後來再讓 LLM 讀單據，沒把握的就交給人看。' } as L },
-    { org: 'CypherLab', role: { en: 'Senior Full-Stack Engineer', zh: '資深全端工程師' } as L, when: '2026', months: 7, color: '#26292b',
+    { org: 'CypherLab', role: { en: 'Senior Full-Stack Engineer', zh: '資深全端工程師' } as L, when: '2026', me: [], months: 7, color: '#26292b',
       story: { en: 'The odds keep moving, so the screen can’t be late or wrong. Closing a market takes two people, so nobody does it by accident.', zh: '比賽在跑，賠率一直跳，畫面不能慢也不能錯。關盤要兩個人同意，才不會有人手滑。' } as L },
   ],
   education: { en: 'BSc Chemistry, Chia Nan University of Pharmacy and Science, 2017', zh: '嘉南藥理大學化學學士，2017' } as L,

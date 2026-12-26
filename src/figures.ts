@@ -99,5 +99,10 @@ export const figures: Record<string, { width: number; tall: number; frames: numb
     "width": 1.1178,
     "tall": 1.0,
     "frames": 1
+  },
+  "tank": {
+    "width": 1.0438,
+    "tall": 1.0,
+    "frames": 1
   }
 };

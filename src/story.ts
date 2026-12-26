@@ -21,5 +21,5 @@ export function story(section: HTMLElement) {
   addEventListener('scroll', look, { passive: true });
   addEventListener('resize', fit);
   fit();
-  return () => told >= 0;
+  return () => told;
 }

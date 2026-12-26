@@ -6,6 +6,7 @@ import { agents, experience, person, site, toolsTitle, works, type L, type Lang,
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const t = (l: L) => `<span class="t" lang="en">${esc(l.en)}</span><span class="t" lang="zh-Hant">${esc(l.zh)}</span>`;
+const say = (words: L | string) => (typeof words === 'string' ? esc(words) : t(words));
 const label = (l: L) => `aria-label="${esc(l.en)}" data-label-en="${esc(l.en)}" data-label-zh="${esc(l.zh)}"`;
 const arrow = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>';
 const logo = new Map(logos);
@@ -115,14 +116,14 @@ function toolSection() {
 
 function experienceSection() {
   const jobs = experience.jobs.map((j, i) => `
-        <li class="job${j.months < 12 ? ' job--short' : ''}" style="--months:${j.months};--color:${j.color}">
+        <li class="job${j.months ? (j.months < 12 ? ' job--short' : '') : ' job--undated'}" style="--i:${i};--months:${j.months};--color:${j.color}">
+          <div class="job__me">${j.me.map((name) => me(name)).join('')}</div>
           <button type="button" class="job__bar" aria-labelledby="job-${i}" disabled></button>
-          <div class="job__text"><h3 id="job-${i}">${esc(j.org)}</h3><p>${t(j.role)}</p><p>${esc(j.when)}</p></div>
+          <div class="job__text"><h3 id="job-${i}">${say(j.org)}</h3><p>${t(j.role)}</p><p>${say(j.when)}</p></div>
           <p class="job__story">${t(j.story)}</p>
         </li>`).join('');
   return `<section class="plain" id="experience" style="--jobs:${experience.jobs.length}" aria-labelledby="experience-title"><div class="hold">
       <h2 id="experience-title">${t(experience.title)}</h2>
-      <div class="path">${me('flask')}${me('crt')}${me('walk')}</div>
       <ol class="jobs" data-seen>${jobs}
       </ol>
       <p class="also">${t(experience.education)}</p>

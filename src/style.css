@@ -106,7 +106,11 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .has-buddy .token--code { transform: translateX(calc(100cqw - 100%)); }
   .has-buddy :is(.me--gym, .me--stamp, .me--bye) { display: none; }
 }
-@media (min-width: 761px) and (max-width: 1000px) { .has-buddy .path .me--walk { display: none; } } /* no room between the names */
+@media (min-width: 761px) and (max-width: 1180px) { /* little room between the names */
+  .has-buddy .job .me--walk { display: none; }
+  .has-buddy .job .me--tank { --h: 13.4vw; }
+  .has-buddy .job--short:last-child .job__text { width: 9em; white-space: normal; }
+}
 /* Text above the picture: he needs the middle, so the picture gives up some height and the last lines keep left. */
 @media (min-width: 761px) and (max-width: 1099.9px), (min-width: 761px) and (max-aspect-ratio: 13/10) {
   .has-buddy .work { --me: clamp(100px, 14.5svh, 150px); }
@@ -151,13 +155,12 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .tools li { display: grid; justify-items: center; gap: 12px; font-size: 15px; color: var(--ink-2); text-align: center; }
 .tools svg { width: 42px; height: 42px; fill: var(--ink); }
 
-/* Chemistry student, image processing, then on his way: standing on the bar below. */
-.path { position: relative; height: 216px; }
-.path .me { position: absolute; bottom: -3px; --h: 158px; }
-.me--flask { left: 0; } .me--crt { left: 15%; } .path .me--walk { left: 62%; }
-/* Time at each job, drawn to scale. */
-.jobs { display: grid; gap: 26px; }
+/* Time at each job, drawn to scale. He stands on the bar: soldier, chemistry student, image processing, then on his way. */
+.jobs { display: grid; gap: 26px; margin-top: 44px; }
 .job__bar { display: block; width: calc(var(--months) / 48 * 100%); height: 26px; background: var(--color); transform-origin: 0 50%; }
+.job--undated .job__bar { width: 45%; }
+.job__me { display: flex; align-items: flex-end; gap: clamp(10px, 2.2vw, 34px); margin: 0 0 -3px; position: relative; z-index: 1; pointer-events: none; }
+.job__me .me { --h: clamp(104px, 11.4vw, 158px); } .job__me .me--tank { --h: clamp(120px, 13.4vw, 190px); }
 .job__text { margin-top: 10px; }
 .job__text p { font-size: 17px; color: var(--ink-2); }
 .job__story { margin-top: 8px; max-width: 34em; text-wrap: pretty; }
@@ -165,8 +168,10 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   /* The section holds still: all on one line, short stays with their label above the bar, and he tells the stories (story.ts). */
   .has-buddy #experience { height: calc(100svh * (1 + 0.45 * var(--jobs))); padding-top: 0; }
   .has-buddy .hold { position: sticky; top: 0; height: 100svh; padding-top: clamp(64px, 11vh, 150px); }
-  .has-buddy .jobs { display: flex; gap: 4px; }
+  .has-buddy .jobs { display: flex; gap: 4px; margin-top: 216px; }
+  .has-buddy .job__me { position: absolute; bottom: 100%; left: 0; } .has-buddy .job .me--walk { margin-left: 7.5vw; }
   .has-buddy .job { position: relative; flex: var(--months) 1 0; min-width: 0; }
+  .has-buddy .job--undated { flex: 0 0 18%; }
   .has-buddy .job__bar { width: 100%; height: 56px; }
   .has-buddy .jobs:has(.is-told) .job:not(.is-told) .job__bar { opacity: 0.3; }
   .has-buddy .jobs .job .job__bar:is(:hover, :focus-visible) { opacity: 1; }
@@ -226,10 +231,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   @keyframes open { from { background: #cfd4d6; } }
   @keyframes refuse { 0%, 30% { background: #cfd4d6; } 35%, 85% { background: var(--no); } }
 
-  .job__bar { transition: transform 0.9s var(--ease), opacity 0.3s; }
-  .job:nth-child(2) .job__bar { transition-delay: 0.25s, 0s; }
-  .job:nth-child(3) .job__bar { transition-delay: 0.4s, 0s; }
-  .job:nth-child(4) .job__bar { transition-delay: 0.75s, 0s; }
+  .job__bar { transition: transform 0.9s calc(var(--i) * 0.18s) var(--ease), opacity 0.3s; }
 }
 @media (prefers-reduced-motion: no-preference) and (min-width: 761px) and (min-height: 640px) {
   .js .jobs:not(.is-seen) .job__bar { transform: scaleX(0); }
@@ -263,7 +265,6 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .me--bye { position: static; --h: 190px; margin-bottom: 18px; }
   .me--plane { display: none; }
   .desk { gap: 10px; } .me--sleep { --h: 96px; } .me--mug { --h: 38px; } .me--plant { --h: 58px; }
-  .path { height: 150px; } .path .me { --h: 108px; } .me--crt { left: 27%; } .path .me--walk { left: 64%; }
   .run { margin-top: 64px; padding-right: 0; }
   .run__track { margin: 0 0 30px; } .token--secret, .me--bug { display: none; }
   .token--code, .js .run:not(.is-seen) .token--code { left: 30px; transform: none; } .me--robots { --h: 78px; } .me--stamp { right: 0; --h: 128px; }

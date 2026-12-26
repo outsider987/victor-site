@@ -119,6 +119,8 @@ for name, ink in zip(["flask", "crt", "walk", "sleep"], cells("things", 4, 1, 0,
 for name, ink in zip(["mug", "plane", "bulb", "plant", "paper", "bubble", "arrow", "bug"], cells("things", 4, 2, 500 / 1024)):
     if name in ("mug", "plane", "plant", "bug"):
         save(name, [ink])
+# army.png also holds an armoured carrier (second) and him standing in uniform (third).
+save("tank", [cells("army", 2, 2)[0]])
 with Pool(6) as pool:
     pool.starmap(write, jobs)
 (ROOT / "src/figures.ts").write_text(
@@ -130,6 +132,7 @@ with Pool(6) as pool:
 parts = {
     "head": part("haul", (150, 38, 352, 220), [(191, 140, 323, 173), (244, 186, 270, 202)], 0.48, (257.9, 487.5)),
     "side": part("things", (878, 36, 1053, 201), [(1042, 150, 1060, 201), (988, 197, 1053, 201)], 0.528, (968, 443.3)),  # looking right, glasses on
+    "helmet": part("army", (890, 610, 1306, 950), scale=0.29, origin=(1097, 760)),
     "corgi": part("life-1", (283, 207, 497, 424), scale=0.4, origin=(390, 420)),
 }
 (ROOT / "src/buddy-art.ts").write_text(

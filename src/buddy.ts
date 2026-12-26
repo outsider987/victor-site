@@ -1,7 +1,7 @@
 // He goes through the page with the reader. At the right edge he pulls the page up by a rope; as soon as a work's
 // picture comes in he leaps onto it, rides it up and does that work's job; when it leaves he is back at the rope.
 // Phones have no room at the edge: there he leaps in from the side.
-import { bye, jobs, type Job } from './buddy-jobs';
+import { bye, helmet, jobs, type Job } from './buddy-jobs';
 import { hopping } from './buddy-moves';
 import { screen } from './buddy-paint';
 import { blend, clamp, mix, rig, ROOM, smooth, STAND, type Pose } from './buddy-rig';
@@ -15,10 +15,12 @@ const PULL = 0.36; // rope per pixel scrolled
 type Spot = { x: number; y: number };
 type Leap = { to: () => Spot; takes: number; midair: boolean }; // to: asked every frame, for the page moves under him
 
-/** telling: whether he is telling a story at the moment (story.ts). */
-export function buddy(sheets: HTMLElement[], telling: () => boolean) {
+const ARMY = 0; // the first story, see site.ts
+
+/** telling: which story he is telling at the moment, -1 for none (story.ts). */
+export function buddy(sheets: HTMLElement[], telling: () => number) {
   const phone = matchMedia('(max-width: 760px)');
-  const all = [...Object.values(jobs), bye];
+  const all = [...Object.values(jobs), helmet, bye];
   const gather = (where: 'back' | 'front' | 'head') => all.map((job, i) => (job[where] ? `<g data-p="${where}${i}" style="display:none">${job[where]}</g>` : '')).join('');
   const box = document.createElement('div');
   box.className = 'buddy';
@@ -88,6 +90,8 @@ export function buddy(sheets: HTMLElement[], telling: () => boolean) {
   let effort = 0;
   let relaxed = 1;
   let talk = 0;
+  let worn = 0; // how far the helmet is on
+  let army = 9; // seconds since he began about the army
 
   /** Where the next work, or the end of the works, covers this one. */
   const covered = (i: number) => (i + 1 < sheets.length ? sheets[i + 1].getBoundingClientRect().top : sheets[i].parentElement!.getBoundingClientRect().bottom);
@@ -158,7 +162,10 @@ export function buddy(sheets: HTMLElement[], telling: () => boolean) {
     p.hy = mix(p.hy, -61.5 + Math.sin(t * 1.8) * 0.8, calm); p.lean = mix(p.lean, Math.sin(t * 0.7) * 1.6, calm); p.tilt += calm * Math.sin(t * 0.55) * 4;
     // A story: his mouth goes, and the free hand tells along.
     p.rx = mix(p.rx, 47 + Math.sin(t * 2.3) * 7, talk); p.ry = mix(p.ry, -98 + Math.sin(t * 3.1) * 13, talk);
-    p.open = mix(p.open, Math.abs(Math.sin(t * 6.1)) * (0.4 + 0.25 * Math.sin(t * 1.7)), talk);
+    // A salute first, with his right hand: the one at the rope.
+    const salute = telling() === ARMY ? smooth(army / 0.3) * (1 - smooth((army - 1.9) / 0.35)) : 0;
+    p.lx = mix(p.lx, -31, salute); p.ly = mix(p.ly, -163, salute); p.tilt = mix(p.tilt, 0, salute); p.lean = mix(p.lean, 0, salute); p.look = mix(p.look, -0.3, salute);
+    p.open = (1 - salute) * mix(p.open, Math.abs(Math.sin(t * 6.1)) * (0.4 + 0.25 * Math.sin(t * 1.7)), talk);
     return p;
   }
   // ---- one frame
@@ -197,7 +204,10 @@ export function buddy(sheets: HTMLElement[], telling: () => boolean) {
     effort += (clamp(Math.abs(run) / dt / 420) - effort) * (1 - Math.exp(-dt * 7));
     relaxed += ((still > 0.9 ? 1 : 0) - relaxed) * (1 - Math.exp(-dt * (still > 0.9 ? 4 : 14)));
 
-    talk += ((telling() ? relaxed : 0) - talk) * (1 - Math.exp(-dt * 6));
+    const soldier = telling() === ARMY;
+    army = soldier ? army + dt : 0;
+    worn += ((soldier ? 1 : 0) - worn) * (1 - Math.exp(-dt * 14));
+    talk += ((telling() >= 0 ? relaxed : 0) - talk) * (1 - Math.exp(-dt * 6));
 
     // Getting around
     let pose: Pose;
@@ -227,6 +237,7 @@ export function buddy(sheets: HTMLElement[], telling: () => boolean) {
     }
     if (left) act(left.job, left.t, { ...STAND }, 1 - since / 0.16);
     if (left && since > 0.16) left = null, props(null);
+    if (typeof doing !== 'object' && !left) worn > 0.03 ? act(helmet, 0, pose, worn) : props(null);
     last = blend(before, pose, smooth(since / 0.22));
     him.pose(last);
     himScreen.paint();

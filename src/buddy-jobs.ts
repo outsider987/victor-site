@@ -136,6 +136,12 @@ function clampArc(k: number) {
 }
 
 /** At the end of the page he lets one hand go and waves. */
+/** His old helmet, for the story of the army. */
+export const helmet: Job = {
+  head: prop('helmet', `<path d="${art.helmet[0]}" stroke="none"/><path d="${art.helmet[1]}" fill="${INK}" stroke="none"/>`),
+  act: (_t, _p, put) => put('helmet', 0, -181),
+};
+
 export const bye: Job = {
   front: prop('heart', '<path d="M0 8C-14 -2 -10 -13 -3 -11Q0 -10 0 -6Q0 -10 4 -11C11 -12 13 -2 0 8Z"/>'),
   act(t, p, put) {

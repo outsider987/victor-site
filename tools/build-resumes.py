@@ -66,7 +66,7 @@ OPENCV = "Built image-processing features in <b>C++/OpenCV</b> and gave legacy d
 PROJECTS = {
     "3ccash": ("Electronics buyback store", "https://3ccash.com", "built the site, the admin console and a LINE bot that asks about the item before the owner makes an offer. Nuxt, Cloudflare Workers, D1."),
     "vote": ("Taiwan local elections in 3D", "https://vote.outsider987.workers.dev/", "a map of the 2022 and 2026 results, the program that collects the counts, and an MCP server that lets Claude answer questions about them. TypeScript, three.js, Cloudflare Workers."),
-    "xiyou": ("Journey to the West slot game", "https://xiyou-demo.outsider987.workers.dev/", "a playable demo; made the art, the math and the Go server. TypeScript, Go, PostgreSQL."),
+    "xiyou": ("Journey to the West slot game", "https://xiyou-demo.outsider987.workers.dev/", "made the art, math and server. TypeScript, Go, PostgreSQL."),
 }
 
 AGENTS = [
@@ -197,7 +197,8 @@ def render_resume(resume):
       <section><h2>PROFILE</h2><p>{escape(resume['profile'])}</p></section>
       {''.join(order)}
       <section><h2>TECHNICAL SKILLS</h2>{skills}</section>
-      <section><h2>EDUCATION</h2><p><strong>Bachelor of Chemistry</strong>, Chia Nan University of Pharmacy and Science, graduated 2017</p></section>
+      <section><h2>EDUCATION AND MILITARY SERVICE</h2><p><strong>Bachelor of Chemistry</strong>, Chia Nan University of Pharmacy and Science, graduated 2017</p>
+      <p><strong>Taiwan Army, Armor</strong>: military academy graduate and career soldier; vehicle commander, discharged as Corporal</p></section>
     </main></body></html>"""
 
 
