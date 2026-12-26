@@ -65,8 +65,8 @@ def play(page):
 CLIPS = {
     "cypherlab": (f"{SCENES}/cypherlab.html", 800, None, play, 14),
     "cypherlab.zh": (f"{SCENES}/cypherlab.html?lang=zh", 800, None, play, 14),
-    "mediconcen": (f"{SCENES}/mediconcen.html", 800, None, play, 14.6),
-    "mediconcen.zh": (f"{SCENES}/mediconcen.html?lang=zh", 800, None, play, 14.6),
+    "mediconcen": (f"{SCENES}/mediconcen.html", 800, None, play, 20),
+    "mediconcen.zh": (f"{SCENES}/mediconcen.html?lang=zh", 800, None, play, 20),
     "vote": ("https://vote.outsider987.workers.dev/?source=replay&mode=mayor&t=0.5&intro=0&c=63000", 800, hide_alerts, lambda p: p.mouse.click(50, 762)),
     "3ccash": ("https://3ccash.com/", 800, dismiss, glide(1500)),
     "temple": ("https://courage-mazu.com/shop", 800, dismiss, glide(1100)),

@@ -53,11 +53,11 @@ export const works: Work[] = [
   {
     id: 'mediconcen',
     name: 'Mediconcen',
-    line: { en: 'Health insurance claims in Hong Kong. An LLM sorts the scanned papers, reads the amounts and matches each item to a benefit.', zh: '香港的醫療保險理賠。LLM 把掃描的單據分好、讀出金額，再對到給付項目。' },
-    mine: { en: 'I built its core stages, and the systems clinics and insurers use around it.', zh: '我做這套流程的核心步驟，還有診所和保險公司用的系統。' },
+    line: { en: 'Health insurance claims in Hong Kong. Clinics and insurers each have their own system; this one joins them, and an LLM reads the papers.', zh: '香港的醫療保險理賠。診所和保險公司各有自己的系統，這裡把它們接在一起，再用 LLM 讀單據。' },
+    mine: { en: 'I connected clinic and insurer systems to ours, and built the core stages of the LLM pipeline.', zh: '我把診所和保險公司的系統接進來，也做 LLM 流程的核心步驟。' },
     stack: ['NestJS', 'TypeScript', 'React', 'Gemini', 'Google Cloud', 'PostgreSQL', 'Kubernetes'],
     note: drawn, drawn: true,
-    ground: '#ffc4b8', size: [1600, 1000], focus: '27%',
+    ground: '#ffc4b8', size: [1600, 1000], focus: '50%',
   },
   {
     id: 'vote',

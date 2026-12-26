@@ -23,10 +23,20 @@ section { position: absolute; left: 686px; top: 108px; width: 554px; }
 .code { padding: 5px 12px; background: #ffd9d1; font-weight: 500; font-size: 20px; }
 .total { font-weight: 700; } .good { color: #14794a; font-weight: 700; }
 .flag { margin-top: 24px; padding: 20px 24px; background: #fff; border-left: 0; font-size: 21px; } .flag b { display: block; font-size: 24px; margin-bottom: 3px; } #person { background: #ffe2a8; }
+/* The map: clinics on one side, insurers on the other, each with a system of its own. */
+#map svg { position: absolute; inset: 0; width: 1280px; height: 800px; fill: none; stroke: #a9b7ca; stroke-width: 3; }
+.side { position: absolute; z-index: 1; padding-right: 10px; background: #eff3f8; font-size: 22px; font-weight: 500; }
+.sys { position: absolute; overflow: hidden; background: #fff; border: 1.5px solid #c6d0de; } .sys b { display: block; padding: 13px 20px; background: var(--c); color: var(--on, #fff); font-size: 23px; } .sys span { display: block; padding: 16px 20px; font-size: 21px; }
+#hub { position: absolute; padding: 34px 36px; background: #ff9584; color: #1c1014; } #hub h1 { font-size: 40px; margin-bottom: 26px; } #hub li { list-style: none; padding: 20px 0; border-top: 1.5px solid rgb(28 16 20 / .25); font-size: 24px; font-weight: 500; } #hub ul { padding: 0; } #aside { position: absolute; left: 0; right: 0; bottom: 0; padding: 20px 36px; background: #ffe2a8; font-size: 22px; font-weight: 500; }
+.chip { position: absolute; left: 0; top: 0; padding: 9px 16px; background: #1c2b4a; color: #fff; font-size: 20px; font-weight: 500; white-space: nowrap; z-index: 5; } .chip.yes { background: #14794a; }
+.sheet { position: absolute; left: 0; top: 0; width: 58px; height: 76px; background: repeating-linear-gradient(#ccd6e3 0 5px, #fff 5px 13px) content-box, #fff; padding: 12px 9px; border: 2px solid #8fa0b8; z-index: 5; }
 /* ?phone: the still that phones get */
-.phone { width: 640px; } .phone nav { padding: 0 28px; } .phone #pages, .phone #doc { display: none; } .phone section { left: 28px; top: 92px; width: 584px; } .phone .r { height: 72px; } .phone .r.h { height: 52px; }
+.phone { width: 640px; } .phone nav { display: none; } .phone .sys b { padding: 10px 14px; font-size: 20px; } .phone .sys span { padding: 10px 14px; font-size: 18px; } .phone #hub { padding: 20px 28px; } .phone #hub h1 { font-size: 30px; margin-bottom: 10px; } .phone #hub li { padding: 10px 0; font-size: 22px; } .phone #aside { padding: 14px 28px; font-size: 20px; }
 </style>
-<nav id="steps"><span data-zh="拆開">Split</span><span data-zh="讀出來">Read</span><span data-zh="對給付">Match</span><span data-zh="檢查">Check</span></nav>
+<nav id="steps"><span data-zh="接系統">Connect</span><span data-zh="拆開">Split</span><span data-zh="讀出來">Read</span><span data-zh="對給付">Match</span><span data-zh="檢查">Check</span><span data-zh="送出">Send</span></nav>
+<div id="map"><svg></svg><p class="side" data-zh="診所的系統">Clinic systems</p><p class="side" data-zh="保險公司的系統">Insurer systems</p>
+  <div id="hub"><h1>Mediconcen</h1><ul><li data-zh="查有沒有保">Checks the cover</li><li data-zh="算病人自付多少">Works out the co-pay</li><li data-zh="讀單據">Reads the papers</li><li data-zh="送出理賠">Sends the claims</li></ul><p id="aside" data-zh="理賠 1 轉給人看">Claim 1 goes to a person</p></div></div>
+<div id="reading">
 <div id="pages"></div>
 <div id="doc">
   <h1 data-zh="海港診所">Harbour Clinic</h1><p data-zh="收據">Receipt</p><div id="items"></div>
@@ -38,9 +48,10 @@ section { position: absolute; left: 686px; top: 108px; width: 554px; }
   <div class="flag" id="doctor"><b data-zh="醫師：留空">Doctor: left empty</b><span data-zh="簽名認不出來，不猜。">The signature can't be read, so no guess.</span></div>
   <div class="flag" id="person"><b data-zh="轉給人看">Sent to a person</b><span data-zh="有別家保險公司的已付章。">Another insurer's “paid” stamp is on it.</span></div>
 </section>
+</div>
 <script src="scene.js"></script>
 <script>
-const END = 13.2, OPEN = 2.7, READ = 3.4, LINE = 0.62, MATCH = 6.7, SUM = 8.4, DOC = 9.2, STAMP = 10.4;
+const DONE = 11.9, OPEN = 2.7, READ = 3.4, LINE = 0.62, MATCH = 6.7, SUM = 8.4, DOC = 9.2, STAMP = 10.4;
 const items = [[say('Consultation', '診症'), 500, say('Outpatient', '門診')], [say('Blood test', '驗血'), 645, say('Lab', '化驗')], [say('X-ray', 'X 光'), 250, say('Imaging', '影像')], [say('Medicine', '藥費'), 180, say('Drugs', '藥物')]];
 const money = (n) => '$' + n.toLocaleString('en');
 const total = items.reduce((a, i) => a + i[1], 0);
@@ -52,8 +63,7 @@ const owner = [0, 1, 0, 2, 1, 2, 2], tint = ['#ff9584', '#5a93d6', '#4aa77c'], s
 $('#pages').innerHTML = [0, 1, 2].map((c) => `<p class="claim" style="top:${108 + c * 222}px">${say('Claim', '理賠')} ${c + 1}</p>`).join('') + owner.map((c) => `<div class="page" style="--c:${tint[c]}">${'<u></u>'.repeat(9)}</div>`).join('');
 const pages = [...document.querySelectorAll('.page')].map((el, i) => ({ el, i, c: owner[i], n: seen[owner[i]]++ }));
 const boxes = [...document.querySelectorAll('.item')], out = [...document.querySelectorAll('#rows .r')];
-function draw(t) {
-  const step = t < READ ? 0 : t < MATCH ? 1 : t < SUM ? 2 : 3; [...$('#steps').children].forEach((s, i) => (s.className = i === step ? 'on' : ''));
+function read(t) {
   pages.forEach(({ el, i, c, n }) => {
     const k = part(t, 0.7 + i * 0.16, 1.6 + i * 0.16), s = 1.25 + (0.3 - 1.25) * k;
     const x = 430 + i * 14, y = 150 + i * 14, x1 = 40 + n * 13, y1 = 140 + c * 222 + n * 13;
@@ -71,6 +81,49 @@ function draw(t) {
   $('#sign').style.outline = t >= DOC ? '3px solid #e08a00' : ''; $('#sign').style.outlineOffset = '6px';
   $('#stampbox').style.opacity = part(t, STAMP, STAMP + 0.3); $('#stampbox').style.transform = `scale(${1.3 - 0.3 * part(t, STAMP, STAMP + 0.4)})`;
   [['#doctor', DOC], ['#person', STAMP + 0.5]].forEach(([id, at]) => { const k = part(t, at, at + 0.4); $(id).style.opacity = k; $(id).style.transform = `translateY(${(1 - k) * 18}px)`; });
+}
+
+// ---- the map around it
+const phone = document.body.classList.contains('phone');
+const PAPERS = 4.7, IN = 5.6, SPEED = 1.2, BACK = IN + DONE / SPEED, SENT = BACK + 0.7, END = BACK + 3.1;
+const at = (i, side) => (phone ? [28 + i * 200, side ? 664 : 62, 184, 104] : [side ? 940 : 40, 150 + i * 219, 300, 128]);
+const hub = phone ? [70, 214, 500, 372] : [470, 150, 340, 566];
+const LOOK = [['#3d6db3'], ['#23303f'], ['#e9dcc0', '#1c2b4a'], ['#6a4c93'], ['#0f7c80'], ['#d8e2ee', '#1c2b4a']];
+const letter = ['A', 'B', 'C'], goes = [1, 0, 2], pays = ['$80', '$0', '$120'];
+const put = (el, [x, y, w, h]) => (el.style.cssText += `left:${x}px;top:${y}px;width:${w}px;height:${h}px`);
+put($('#hub'), hub);
+document.querySelectorAll('.side').forEach((el, side) => { const [x, y] = at(0, side); el.style.left = `${x}px`; el.style.top = `${y - 42}px`; });
+const make = (cls, html = '') => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; $('#map').append(el); return el; };
+const systems = [0, 1].map((side) => letter.map((l, i) => {
+  const el = make('sys', `<b>${side ? say('Insurer', '保險公司') : say('Clinic', '診所')} ${l}</b><span></span>`), [c, on] = LOOK[side * 3 + i];
+  put(el, at(i, side)); el.style.setProperty('--c', c); if (on) el.style.setProperty('--on', on); return el;
+}));
+// Where each line leaves its system and where it meets the hub.
+const ends = (i, side) => { const [x, y, w, h] = at(i, side), [X, Y, W, H] = hub; return phone ? [[x + w / 2, side ? y : y + h], [x + w / 2, side ? Y + H : Y]] : [[side ? x : x + w, y + h / 2], [side ? X + W : X, y + h / 2]]; };
+$('#map svg').innerHTML = [0, 1].flatMap((side) => letter.map((_, i) => { const [a, b] = ends(i, side); return `<path d="M${a}L${b}"/>`; })).join('');
+const chips = letter.map(() => make('chip')), claims = [make('chip', say('Claim 2', '理賠 2')), make('chip', say('Claim 3', '理賠 3'))], sheets = letter.map(() => make('sheet'));
+function move(el, from, to, k) {
+  el.style.opacity = k > 0 && k < 1 ? 1 : 0; const e = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2;
+  el.style.transform = `translate(${from[0] + (to[0] - from[0]) * e}px, ${from[1] + (to[1] - from[1]) * e}px) translate(-50%, -50%)`;
+}
+function draw(t) {
+  const step = t < IN ? 0 : t >= BACK ? 5 : ((u) => (u < READ ? 1 : u < MATCH ? 2 : u < SUM ? 3 : 4))((t - IN) * SPEED);
+  [...$('#steps').children].forEach((s, i) => (s.className = i === step ? 'on' : ''));
+  const inside = part(t, IN - 0.4, IN + 0.1) - part(t, BACK, BACK + 0.5);
+  $('#map').style.opacity = 1 - inside; $('#reading').style.opacity = inside; read(Math.min(DONE, Math.max(0, (t - IN) * SPEED)));
+  const words = [letter.map(() => say('Patient at the desk', '病人來看診')), letter.map(() => say('Its own member list', '自己的會員資料'))];
+  chips.forEach((el, i) => {
+    const u = (t - 0.2 - i * 0.4) / 0.88, leg = Math.floor(u), k = clamp((u - leg) / 0.86), j = goes[i], [c, hc] = ends(i, 0), [n, hn] = ends(j, 1);
+    const [text, a, b] = [[say('Member card', '會員卡'), c, hc], [say('Covered?', '有保嗎？'), hn, n], [say('Covered', '有保'), n, hn], [say('Pays ', '自付 ') + pays[i], hc, c]][leg] ?? ['', c, c];
+    el.textContent = text; el.className = leg === 2 || leg === 3 ? 'chip yes' : 'chip'; move(el, a, b, leg >= 0 && leg < 4 ? k : 0);
+    if (u >= 3.9) words[0][i] = say('Covered, pays ', '有保，自付 ') + pays[i];
+    if (u >= 2) words[1][j] = say('Cover checked', '查過了，有保');
+  });
+  sheets.forEach((el, i) => { const [a, b] = ends(i, 0); move(el, a, b, clamp((t - PAPERS - i * 0.12) / 0.7)); });
+  claims.forEach((el, n) => { const i = n * 2, [a, b] = ends(i, 1), k = clamp((t - SENT - n * 0.3) / 0.9); move(el, b, a, k); if (k === 1) words[1][i] = say('Claim received', '收到理賠'); });
+  systems.forEach((list, side) => list.forEach((el, i) => { const s = words[side][i]; el.lastChild.textContent = s; el.lastChild.style.fontWeight = side ? (t > SENT && i !== 1 && s.length && t >= SENT + 0.9 ? 700 : 400) : (t > 3.7 ? 700 : 400); }));
+  $('#aside').style.opacity = part(t, SENT + 0.6, SENT + 1);
+  [0.95, 2.8, BACK, SENT].forEach((from, i) => ($('#hub ul').children[i].style.opacity = 0.42 + 0.58 * part(t, from, from + 0.3)));
 }
 scene(END, draw);
 </script>
