@@ -108,7 +108,7 @@ export function buddy(sheets: HTMLElement[], telling: () => number) {
     // from the moment the next work has uncovered it.
     let i = tops.findLastIndex((top) => top < innerHeight * 0.8);
     if (i >= 0 && ledge(i).y > innerHeight * 0.74) i--;
-    if (inside(i) && covered(i) > innerHeight * (down ? 0.9 : 0.45)) return speed < RACE ? i : -1; // racing past: he stays at the rope
+    if (inside(i) && covered(i) > innerHeight * (down ? 0.9 : 0.45)) return speed < RACE || i === work ? i : -1; // racing past: he stays where he is
     if (still < 0.35) return -1;
     // The page rests between two works: the one that shows more.
     i = tops.findLastIndex((top) => top < innerHeight * 0.55);
