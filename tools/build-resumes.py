@@ -2,7 +2,7 @@
 
 from html import escape
 from pathlib import Path
-from shutil import which
+from shutil import copyfile, which
 from subprocess import run
 from sys import argv
 from tempfile import TemporaryDirectory
@@ -219,6 +219,8 @@ def main():
             if pages != 1:
                 raise SystemExit(f"{output_file} has {pages} pages, a resume is one page: shorten it")
             print(output_file)
+    # The address the site links to, and that people have saved.
+    copyfile(output_dir / "Victor_Chang_FullStack.pdf", output_dir / "Victor_Chang_Resume.pdf")
 
 
 if __name__ == "__main__":
