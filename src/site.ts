@@ -101,7 +101,7 @@ export const works: Work[] = [
     id: 'betcorgi',
     name: 'BetCorgi',
     line: { en: 'Twenty small casino games played for points, not money.', zh: '二十款賭場小遊戲，只玩點數，不碰錢。' },
-    mine: { en: 'On a team, I built the screens for several of them, such as Blackjack and Space Dice. Later I added a Go server that settles the bets.', zh: '團隊專案。我做其中幾款的畫面，像 21 點和 Space Dice，後來再加上算輸贏的 Go 伺服器。' },
+    mine: { en: 'A team project. I worked on some of the games.', zh: '團隊專案，我參與了部分遊戲的開發。' },
     stack: ['Nuxt', 'Vue', 'Socket.IO', 'Go', 'SQLite'],
     link: 'https://casino-ail.pages.dev',
     ground: '#2b2363', dark: true, size: [1600, 1000], focus: '53%',
