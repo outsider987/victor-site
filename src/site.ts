@@ -28,7 +28,9 @@ export type Work = {
   id: string;
   name: string;
   line: L; // what it is for
-  mine: L; // what Victor made of it
+  // What Victor made of it: the little man says one after another. from: the second of the recording that shows it.
+  // The last work has only one, for its sheet does not hold still any longer.
+  tells: (L & { from?: number })[];
   stack: string[]; // names from logos.ts
   note?: L; // only what a viewer would otherwise get wrong about the picture
   link?: string;
@@ -46,7 +48,11 @@ export const works: Work[] = [
     id: 'cypherlab',
     name: 'CypherLab',
     line: { en: 'Back office for live sports betting. Odds move with the match, and closing a market takes a second person.', zh: '體育博彩的營運後台。賠率跟著比賽跳，要關盤得有第二個人同意。' },
-    mine: { en: 'I built the React console and worked on the Go services. The team works with AI agents: tasks go through Linear, and hooks stop a wrong move.', zh: '我做 React 操作畫面，也寫後面的 Go 服務。團隊用 AI agent 開發：任務在 Linear 交接，做錯之前有 hooks 擋著。' },
+    tells: [
+      { from: 0, en: 'I built the React console and worked on the Go services behind it.', zh: '我做操作員用的 React 畫面，也寫後面的 Go 服務。' },
+      { from: 0, en: 'Odds arrive live. Each update is checked for its order, so an old price never replaces a new one.', zh: '賠率是即時推進來的。每一筆都先對順序，舊的不會蓋掉新的。' },
+      { from: 15.2, en: 'We built it with AI agents. Tasks were handed over in Linear, and hooks stopped a wrong move.', zh: '我們跟 AI agent 一起開發。任務在 Linear 交接，做錯之前有 hooks 擋著。' },
+    ],
     stack: ['React', 'TypeScript', 'Go', 'NATS', 'PostgreSQL', 'ClickHouse', 'Kubernetes', 'Claude Code', 'Linear'],
     note: drawn, drawn: true,
     ground: '#2b2f31', dark: true, size: [1600, 1000], focus: '37%',
@@ -55,7 +61,11 @@ export const works: Work[] = [
     id: 'mediconcen',
     name: 'Mediconcen',
     line: { en: 'Health insurance claims in Hong Kong. Clinics and insurers each have their own system; this one joins them, and an LLM reads the papers.', zh: '香港的醫療保險理賠。診所和保險公司各有自己的系統，這裡把它們接在一起，再用 LLM 讀單據。' },
-    mine: { en: 'I connected clinic and insurer systems to ours, and built the core stages of the LLM pipeline.', zh: '我把診所和保險公司的系統接進來，也做 LLM 流程的核心步驟。' },
+    tells: [
+      { from: 0, en: 'I connected the systems of clinics and insurers to ours.', zh: '我把診所和保險公司的系統，接進我們的系統。' },
+      { from: 7.4, en: 'One PDF can hold several receipts. I built the steps where an LLM splits and reads them.', zh: '一份 PDF 會混著好幾張單據。LLM 先拆開，再抓出項目和金額，這幾步是我做的。' },
+      { from: 14.7, en: 'I kept wrong data out: an unverified doctor stays empty, a receipt paid elsewhere gets flagged.', zh: '我也把錯的資料擋在外面：醫生沒查證就空著，別家付過的單據會標出來。' },
+    ],
     stack: ['NestJS', 'TypeScript', 'React', 'Gemini', 'Google Cloud', 'PostgreSQL', 'Kubernetes'],
     note: drawn, drawn: true,
     ground: '#ffc4b8', size: [1600, 1000], focus: '50%',
@@ -64,7 +74,10 @@ export const works: Work[] = [
     id: 'vote',
     name: '開票所',
     line: { en: "Taiwan's local elections as a 3D map. The paper piles grow as votes are counted, and a red stamp means someone has won.", zh: '把地方選舉開票做成 3D 地圖。票開越多紙堆越高，蓋上紅章就是當選。' },
-    mine: { en: 'I made all of it, from the map to the program that collects the counts. It is an MCP server too: ask Claude who won, and by how much.', zh: '從地圖到抓票數的程式，都是我做的。也做了 MCP server，可以直接問 Claude 誰贏、贏多少。' },
+    tells: [
+      { en: 'I made all of it, from the map to the program that collects the counts.', zh: '從地圖到抓票數的程式，都是我做的。' },
+      { en: 'It is an MCP server too: ask Claude who won, and by how much.', zh: '我也做了 MCP server，可以直接問 Claude 誰贏、贏多少。' },
+    ],
     stack: ['TypeScript', 'three.js', 'Vite', 'Node.js', 'Cloudflare'],
     note: { en: '2022 replay with simulated counts along the way. Not an official site.', zh: '2022 年重播，中途票數是模擬的，非官方網站。' },
     link: 'https://vote.outsider987.workers.dev/?source=replay',
@@ -74,7 +87,7 @@ export const works: Work[] = [
     id: '3ccash',
     name: '3C換金所',
     line: { en: 'A shop that buys used phones, laptops and cameras. A LINE bot asks about the item, then the owner makes an offer.', zh: '收購二手手機、筆電和相機的店。LINE 機器人先問好機況，店長再報價。' },
-    mine: { en: 'I built the site, the admin and the bot.', zh: '官網、後台和機器人都是我做的。' },
+    tells: [{ en: 'I built the site, the admin and the bot.', zh: '官網、後台和機器人都是我做的。' }],
     stack: ['Nuxt', 'Vue', 'Cloudflare', 'LINE'],
     link: 'https://3ccash.com',
     ground: '#bfe3cb', size: [1600, 1000], focus: '78%',
@@ -83,7 +96,7 @@ export const works: Work[] = [
     id: 'temple',
     name: '勇氣媽祖',
     line: { en: "A temple's site. People sign in with LINE to shop, give to the building fund and join events.", zh: '宮廟的網站。信眾用 LINE 登入，就能買東西、捐建廟基金、報名活動。' },
-    mine: { en: 'I built the site, and the admin for orders and stock.', zh: '網站，還有管訂單和庫存的後台，都是我做的。' },
+    tells: [{ en: 'I built the site, and the admin for orders and stock.', zh: '網站，還有管訂單和庫存的後台，都是我做的。' }],
     stack: ['Nuxt', 'Vue', 'Cloudflare', 'LINE'],
     link: 'https://courage-mazu.com',
     ground: '#f3cfa4', size: [1600, 1000], focus: '84%',
@@ -92,7 +105,7 @@ export const works: Work[] = [
     id: 'xiyou',
     name: '西遊傳奇',
     line: { en: 'A slot game from Journey to the West. Winning symbols vanish and new ones drop in.', zh: '西遊記的老虎機。中獎的圖會消掉，上面再掉新的下來。' },
-    mine: { en: 'I made the art, the math and the Go server.', zh: '美術、數值和 Go 伺服器都是我做的。' },
+    tells: [{ en: 'I made the art, the math and the Go server.', zh: '美術、數值和 Go 伺服器都是我做的。' }],
     stack: ['TypeScript', 'Go', 'PostgreSQL'],
     link: 'https://xiyou-demo.outsider987.workers.dev/',
     ground: '#4a1518', dark: true, size: [1600, 900], focus: '4%',
@@ -101,7 +114,7 @@ export const works: Work[] = [
     id: 'betcorgi',
     name: 'BetCorgi',
     line: { en: 'Twenty small casino games played for points, not money.', zh: '二十款賭場小遊戲，只玩點數，不碰錢。' },
-    mine: { en: 'A team project. I worked on some of the games.', zh: '團隊專案，我參與了部分遊戲的開發。' },
+    tells: [{ en: 'A team project. I worked on some of the games.', zh: '團隊專案，我參與了部分遊戲的開發。' }],
     stack: ['Nuxt', 'Vue', 'Socket.IO', 'Go', 'SQLite'],
     link: 'https://casino-ail.pages.dev',
     ground: '#2b2363', dark: true, size: [1600, 1000], focus: '53%',

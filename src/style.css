@@ -79,6 +79,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .work__text { max-width: min(760px, 100% - 190px); text-wrap: pretty; }
 .work__text h2 { margin-bottom: 14px; }
 .work__line { font-size: clamp(20px, 1.6vw, 23px); font-weight: 500; line-height: 1.38; margin-bottom: 8px; }
+.tell { display: inline; }
 .stack { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 20px; font-size: 17px; font-weight: 500; }
 .stack li { display: flex; align-items: center; gap: 9px; }
 .stack svg { width: 24px; height: 24px; fill: currentColor; }
@@ -178,16 +179,30 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .has-buddy .job__text { margin-top: 14px; }
   .has-buddy .job--short .job__text { position: absolute; bottom: calc(100% + 14px); left: 0; margin: 0; white-space: nowrap; }
   .has-buddy .job--short:last-child .job__text { left: auto; right: 0; text-align: right; }
-  .has-buddy .job__story {
-    position: fixed; z-index: 4; right: calc(var(--strip) + 4px); bottom: 28px; width: 392px; margin: 0; padding: 16px 20px 18px;
-    border: 3px solid var(--ink); border-radius: 22px; background: #fff; font-size: 18px; line-height: 1.5;
+  /* What he says. In the experience at the bottom right, at a work on its picture, left of him. */
+  .has-buddy .job__story { position: fixed; z-index: 4; right: calc(var(--strip) + 4px); bottom: 28px; width: 392px; }
+  .has-buddy .tell { position: absolute; right: calc(24% + var(--clear)); bottom: calc(100% - var(--me) + 14px); width: max-content; max-width: min(392px, 76% - var(--clear)); }
+  .has-buddy .stage { --clear: calc(var(--me) * 0.42); } /* the things he handles need room too */
+  .has-buddy [data-work='mediconcen'] .stage { --clear: calc(var(--me) * 0.6); } .has-buddy [data-work='betcorgi'] .stage { --clear: calc(var(--me) * 0.66); }
+  /* Each sheet holds still while he talks. A margin does not hold the last one. */
+  .has-buddy .work { margin-bottom: calc(var(--more) * 50svh + 28svh); }
+  .has-buddy .works::after { content: ''; display: block; height: 28svh; }
+  .has-buddy :is(.job__story, .tell) {
+    display: block; margin: 0; padding: 16px 20px 18px; color: var(--ink);
+    border: 3px solid var(--ink); border-radius: 22px; background: #fff; font-size: 18px; line-height: 1.5; text-wrap: pretty;
     opacity: 0; transform: translateX(12px) scale(0.94); transform-origin: 100% 60%; pointer-events: none; transition: opacity 0.2s, transform 0.35s var(--ease);
   }
-  .has-buddy .job__story::after {
+  .has-buddy :is(.job__story, .tell)::after {
     content: ''; position: absolute; right: -11px; bottom: 44px; width: 16px; height: 16px; background: #fff;
     border: solid var(--ink); border-width: 3px 3px 0 0; transform: rotate(45deg);
   }
-  .has-buddy .is-told .job__story { opacity: 1; transform: none; }
+  .has-buddy .tell::after { bottom: calc(50% - 9px); }
+  .has-buddy :is(.is-told .job__story, .is-here .tell.is-told) { opacity: 1; transform: none; }
+}
+@media (min-width: 761px) and (max-width: 1099.9px) and (min-height: 640px), (min-width: 761px) and (max-aspect-ratio: 13/10) and (min-height: 640px) {
+  /* Text above the picture: his words need the full width between the two. */
+  .has-buddy .stage { margin-top: 14px; width: min(100%, (100svh - 370px - var(--me)) * var(--ratio)); }
+  .has-buddy .work__note { max-width: none; }
 }
 .also { color: var(--ink-2); font-size: 17px; }
 .jobs + .also { margin-top: 44px; }

@@ -72,12 +72,12 @@ function screen(w: Work, lang?: Lang) {
 function work(w: Work) {
   // The anchor sits before the section: a sticky section already on screen is no scroll target.
   return `<span class="anchor" id="${w.id}"></span>
-    <section class="work${w.dark ? ' work--dark' : ''}" data-work="${w.id}" style="--ground:${w.ground};--ratio:${w.size[0] / w.size[1]}" aria-labelledby="${w.id}-name">
+    <section class="work${w.dark ? ' work--dark' : ''}" data-work="${w.id}" style="--ground:${w.ground};--ratio:${w.size[0] / w.size[1]};--more:${w.tells.length - 1}" aria-labelledby="${w.id}-name">
       <div class="work__in">
         <div class="work__text">
           <h2 id="${w.id}-name">${esc(w.name)}</h2>
           <p class="work__line">${t(w.line)}</p>
-          <p>${t(w.mine)}</p>
+          <div class="tells">${w.tells.map((tell) => `<p class="tell"${tell.from === undefined ? '' : ` data-from="${tell.from}"`}>${t({ en: `${tell.en} `, zh: tell.zh })}</p>`).join('')}</div>
           <ul class="stack">${w.stack.map((name) => `<li>${tool(name)}</li>`).join('')}</ul>
           ${w.link ? `<a class="work__open" href="${w.link}" ${out}>${t(site.visit)}${arrow}</a>` : ''}
           ${w.note ? `<p class="work__note">${t(w.note)}</p>` : ''}

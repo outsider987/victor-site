@@ -1,7 +1,7 @@
 import './style.css';
 import { buddy } from './buddy';
 import { site, type Lang } from './site';
-import { story } from './story';
+import { explain, story } from './story';
 
 const root = document.documentElement;
 
@@ -46,7 +46,9 @@ document.querySelectorAll<HTMLVideoElement>('.screen video').forEach((v) => {
 
 // ---------------------------------------------------------------- the little man
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  buddy(anchors.map((a) => a.nextElementSibling as HTMLElement), story(document.getElementById('experience')!));
+  const sheets = anchors.map((a) => a.nextElementSibling as HTMLElement);
+  explain(sheets);
+  buddy(sheets, story(document.getElementById('experience')!));
 }
 
 let queued = 0;

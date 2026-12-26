@@ -4,6 +4,7 @@
 import { bye, helmet, jobs, type Job } from './buddy-jobs';
 import { hopping } from './buddy-moves';
 import { screen } from './buddy-paint';
+import { roomy } from './story';
 import { blend, clamp, mix, rig, ROOM, smooth, STAND, type Pose } from './buddy-rig';
 
 const INK = '#15181a';
@@ -43,11 +44,11 @@ export function buddy(sheets: HTMLElement[], telling: () => number) {
   let scale = size();
   const wide = () => document.documentElement.clientWidth;
   const lane = (): Spot => ({ x: wide() - 60 * scale - 8, y: innerHeight - 5 });
-  /** The middle of the top edge of a work's picture. */
+  /** Where he stands on the top edge of a work's picture: his words go to his left. */
   function ledge(i: number): Spot {
     const picture = [...stage(i).querySelectorAll<HTMLElement>('.screen')].find((s) => s.offsetParent)!.getBoundingClientRect();
     if (phone.matches) return { x: picture.width / 2, y: parseFloat(getComputedStyle(stage(i)).paddingTop) };
-    return { x: picture.left + picture.width / 2, y: picture.top };
+    return { x: picture.left + picture.width * 0.76, y: picture.top };
   }
 
   // ---- what he is doing
@@ -55,6 +56,7 @@ export function buddy(sheets: HTMLElement[], telling: () => number) {
   let doing: Job | 'pull' | 'move' = 'pull';
   let work = -1; // the work he is at or going to
   let since = 0; // seconds in what he is doing
+  let on = -1; // the work he stands on
   let leap: Leap | null = null;
   let from: Spot = at;
   let last: Pose = { ...STAND };
@@ -233,11 +235,18 @@ export function buddy(sheets: HTMLElement[], telling: () => number) {
       pose = { ...STAND };
       left = null;
       act(doing, since, pose, smooth(since / 0.3));
+      if (work >= 0 && roomy.matches) pose.open = Math.max(pose.open, Math.abs(Math.sin(since * 6.1)) * 0.5);
       if (doing === bye) Object.assign(pose, { lx: -ROPE, ly: -128 });
     }
     if (left) act(left.job, left.t, { ...STAND }, 1 - since / 0.16);
     if (left && since > 0.16) left = null, props(null);
     if (typeof doing !== 'object' && !left) worn > 0.03 ? act(helmet, 0, pose, worn) : props(null);
+    const stands = typeof doing === 'object' ? work : -1;
+    if (stands !== on) {
+      sheets[on]?.classList.remove('is-here');
+      sheets[stands]?.classList.add('is-here');
+      on = stands;
+    }
     last = blend(before, pose, smooth(since / 0.22));
     him.pose(last);
     himScreen.paint();
