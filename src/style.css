@@ -52,9 +52,10 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .hero__me .hero__drawn { position: absolute; left: 0; top: 0; aspect-ratio: 1; object-fit: contain; padding: 6px; background: #fff; opacity: 0; }
 .hero__me:hover .hero__drawn { opacity: 1; }
 /* The little guy. Each drawing stands or sits on an edge that is already there. */
-.me { display: block; max-width: none; pointer-events: none; }
-.me--sit { position: absolute; z-index: 1; left: 70%; bottom: 0; height: clamp(124px, 13.2vw, 190px); transform: translateY(24.6%); }
-.me--gym { position: absolute; right: var(--gutter); bottom: 0; height: clamp(130px, 12.2vw, 176px); }
+.me { display: block; flex: none; height: calc(var(--h) * var(--k)); aspect-ratio: var(--w); overflow: hidden; pointer-events: none; }
+.me img { display: block; width: calc(100% * var(--n)); max-width: none; height: 100%; }
+.me--sit { position: absolute; z-index: 1; left: 70%; bottom: 0; --h: clamp(124px, 13.2vw, 190px); transform: translateY(calc(var(--h) * 0.246)); }
+.me--gym { position: absolute; right: var(--gutter); bottom: 0; --h: clamp(130px, 12.2vw, 176px); }
 
 /* Seven products side by side; the one pointed at opens up. */
 .strips { display: flex; gap: 6px; height: clamp(260px, 46svh, 520px); }
@@ -88,7 +89,13 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 /* He stands on the top edge of each picture. */
 .work { --me: clamp(100px, 18svh, 176px); }
 .stage { position: relative; padding-top: var(--me); width: min(100%, (100svh - 390px) * var(--ratio)); margin: calc(-1 * var(--me)) 0 0 auto; }
-.me--work { position: absolute; top: 0; right: 5%; height: var(--me); }
+.guy { position: absolute; bottom: calc(100% - var(--me)); right: 5%; --h: var(--me); }
+.me--haul { --h: calc(var(--me) * var(--hs)); position: absolute; bottom: 0; left: calc(var(--x) * 100%); transform: translateX(calc(var(--hx) * -100%)); visibility: hidden; }
+.me--haul img { transform: translateX(calc(var(--f, 0) * -100% / var(--n))); }
+/* The rope hangs over the picture, down to the edge of the next work. */
+.rope { position: absolute; z-index: 1; top: 100%; left: calc(var(--x) * 100%); width: 6px; margin-left: -3px; border: solid var(--ink); border-width: 0 1.5px; background: #fff; visibility: hidden; }
+[data-guy='away'] .me--work, [data-guy='haul'] .me--work { visibility: hidden; }
+[data-guy='haul'] .me--haul, [data-guy='haul'] .rope { visibility: visible; }
 @media (min-width: 1100px) and (min-aspect-ratio: 13/10) {
   .work__in {
     --text: clamp(300px, 25vw, 400px); --gap: clamp(36px, 4vw, 72px);
@@ -109,9 +116,9 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 /* A change passes five gates; the password file never gets past the first and the bug stops at the tests. */
 .run { --me: clamp(124px, 15vw, 216px); margin-top: 96px; padding-right: var(--me); container-type: inline-size; }
 .run__track { position: relative; height: 84px; margin-right: calc(-1 * var(--me)); border-bottom: 3px solid var(--ink); }
-.me--stamp { position: absolute; right: 6px; bottom: -2px; height: calc(var(--me) * 1.12); }
-.me--bug { position: absolute; left: -58px; top: -41px; height: 34px; }
-.me--robots { height: clamp(66px, 7.2vw, 104px); }
+.me--stamp { position: absolute; right: 6px; bottom: -2px; --h: calc(var(--me) * 1.12); }
+.me--bug { position: absolute; left: -58px; top: -41px; --h: 34px; }
+.me--robots { --h: clamp(66px, 7.2vw, 104px); }
 .token { position: absolute; bottom: 12px; left: 0; padding: 7px 14px 8px; border-radius: 4px; font-size: 17px; font-weight: 700; line-height: 1.2; background: var(--ink); color: #fff; }
 .token--code { position: absolute; left: 0; bottom: -2px; transform: translateX(calc(100cqw - 100% + 44px)); }
 .token--secret { background: var(--no); transform: translateX(-1px); }
@@ -122,7 +129,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .gate p { margin-top: 6px; font-size: 17px; line-height: 1.35; color: var(--ink-2); text-wrap: balance; }
 
 .desk { position: absolute; right: var(--gutter); top: clamp(48px, 7vh, 90px); display: flex; align-items: flex-end; gap: 18px; }
-.me--sleep { height: 132px; } .me--mug { height: 56px; } .me--plant { height: 84px; }
+.me--sleep { --h: 132px; } .me--mug { --h: 56px; } .me--plant { --h: 84px; }
 .tools { margin-top: 84px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 44px 16px; }
 .tools li { display: grid; justify-items: center; gap: 12px; font-size: 15px; color: var(--ink-2); text-align: center; }
 .tools svg { width: 42px; height: 42px; fill: var(--ink); }
@@ -130,7 +137,7 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 /* Time at each job, drawn to scale. Short stays carry their label above the bar. */
 /* Chemistry student, image processing, then on his way: standing on the bar below. */
 .path { position: relative; height: 216px; }
-.path .me { position: absolute; bottom: -3px; height: 158px; }
+.path .me { position: absolute; bottom: -3px; --h: 158px; }
 .me--flask { left: 0; } .me--crt { left: 15%; } .path .me--walk { left: 62%; }
 .jobs { margin-top: 0; display: flex; gap: 4px; }
 .job { position: relative; flex: var(--months) 1 0; min-width: 0; }
@@ -143,8 +150,8 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 .jobs + .also { margin-top: 44px; }
 
 .end { position: relative; background: #fff; padding: clamp(110px, 20vh, 220px) var(--gutter) 64px; }
-.me--bye { position: absolute; right: var(--gutter); bottom: 0; height: clamp(190px, 21vw, 330px); }
-.me--plane { height: 92px; margin: 0 0 14px 4px; }
+.me--bye { position: absolute; right: var(--gutter); bottom: 0; --h: clamp(190px, 21vw, 330px); }
+.me--plane { --h: 92px; margin: 0 0 14px 4px; }
 .end__note { margin-top: 14px; font-size: 16px; color: var(--ink-2); }
 .end__mail { font-size: clamp(24px, 6.3vw, 92px); font-weight: 700; letter-spacing: -0.04em; line-height: 1.1; margin-bottom: 28px; }
 .end__mail a { text-decoration-thickness: 0.05em; text-underline-offset: 0.12em; }
@@ -162,8 +169,15 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
 
   .js .run:not(.is-seen) .token, .js .run:not(.is-seen) .token--code { transform: none; }
   .js .run:not(.is-seen) .token { background: var(--ink); }
-  .is-seen .me--robots { animation: walk 0.36s 1.5s steps(2, jump-none) 9 alternate; transform-origin: 50% 100%; }
-  @keyframes walk { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg) translateY(-3px); } }
+  .me--flip img { animation: flip 1.1s steps(2, jump-none) infinite; }
+  @keyframes flip { to { transform: translateX(-50%); } }
+  .me--robots img { animation-duration: 0.44s; } .me--sit img { animation-duration: 0.7s; } .me--gym img { animation-duration: 1.9s; } .me--stamp img { animation-duration: 1.5s; } .me--bye img { animation-duration: 0.8s; }
+  /* He comes up from behind the picture, looks over the edge, jumps onto it and starts. */
+  .is-landing .me--haul { visibility: visible; animation: climb 1s both; }
+  .is-landing .me--haul img { animation: look 1s step-end both; }
+  .is-landing .me--work { visibility: hidden; }
+  @keyframes climb { 0% { translate: 0 60%; } 22%, 52% { translate: 0 0; } 74% { translate: 0 -24%; animation-timing-function: ease-in; } 100% { translate: 0 0; } }
+  @keyframes look { 0% { transform: translateX(calc(-400% / 6)); } 52%, 100% { transform: translateX(calc(-500% / 6)); } }
   .js .run:not(.is-seen) .token--code { opacity: 0; }
   .js .run:not(.is-seen) .gate::before { background: #cfd4d6; }
   .is-seen .token--secret { animation: refused 1.5s both; }
@@ -207,15 +221,15 @@ html[data-lang='en'] .t[lang='zh-Hant'], html[data-lang='zh'] .t[lang='en'] { di
   .work__text { max-width: none; }
   .screen img { aspect-ratio: 4 / 5; object-fit: cover; object-position: top; }
   .screen video { display: none; }
-  .me--sit { left: auto; right: 14px; height: 92px; }
-  .me--gym { right: auto; bottom: auto; left: 156px; top: 28px; height: 112px; }
-  .me--bye { position: static; height: 190px; margin-bottom: 18px; }
+  .me--sit { left: auto; right: 14px; --h: 92px; }
+  .me--gym { right: auto; bottom: auto; left: 156px; top: 28px; --h: 112px; }
+  .me--bye { position: static; --h: 190px; margin-bottom: 18px; }
   .me--plane { display: none; }
-  .desk { gap: 10px; } .me--sleep { height: 96px; } .me--mug { height: 38px; } .me--plant { height: 58px; }
-  .path { height: 150px; } .path .me { height: 108px; } .me--crt { left: 27%; } .path .me--walk { left: 64%; }
+  .desk { gap: 10px; } .me--sleep { --h: 96px; } .me--mug { --h: 38px; } .me--plant { --h: 58px; }
+  .path { height: 150px; } .path .me { --h: 108px; } .me--crt { left: 27%; } .path .me--walk { left: 64%; }
   .run { margin-top: 64px; padding-right: 0; }
   .run__track { margin: 0 0 30px; } .token--secret, .me--bug { display: none; }
-  .token--code, .js .run:not(.is-seen) .token--code { left: 30px; transform: none; } .me--robots { height: 78px; } .me--stamp { right: 0; height: 128px; }
+  .token--code, .js .run:not(.is-seen) .token--code { left: 30px; transform: none; } .me--robots { --h: 78px; } .me--stamp { right: 0; --h: 128px; }
   .gates { grid-template-columns: 1fr; gap: 26px; }
   .gate, .gate + .gate { margin-left: 0; padding: 0 0 0 20px; }
   .gate::before { left: 0; top: 0; height: 100%; }

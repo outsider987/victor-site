@@ -1,5 +1,6 @@
 // Renders the page from site.ts at build time, so every word ships as real HTML.
 // Both languages are in the page; CSS shows the active one and hides the other from assistive tech.
+import { figures } from './figures.ts';
 import { logos } from './logos.ts';
 import { agents, experience, person, site, toolsTitle, works, type L, type Lang, type Work } from './site.ts';
 
@@ -13,7 +14,14 @@ const tool = (name: string) => {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${logo.get(name)}"/></svg>${esc(name)}`;
 };
 // Line drawings in public/ui/me. They repeat what the text says, so they stay silent to a screen reader.
-const me = (name: string, cls = name) => `<img class="me me--${cls}" src="ui/me/${name}.svg" alt="" loading="lazy" decoding="async">`;
+// A figure with two frames flips between them; the frames sit side by side in one SVG.
+function me(name: string, cls = name) {
+  const f = figures[name];
+  if (!f) throw new Error(`No figure ${name}: add it to tools/figures/build.py`);
+  return `<span class="me me--${cls}${f.frames === 2 ? ' me--flip' : ''}" style="--w:${f.width};--k:${f.tall};--n:${f.frames}"><img src="ui/me/${name}.svg" alt="" loading="lazy" decoding="async"></span>`;
+}
+// On a work he also has a rope: main.ts lets him pull the next work up with it, then climb onto that one.
+const guy = (name: string) => `<span class="guy" style="--x:${figures[name].x};--hx:${figures.haul.x};--hs:${(figures[name].head! / figures.haul.head!).toFixed(3)}">${me(name, 'work')}${me('haul')}<span class="rope"></span></span>`;
 const out = 'target="_blank" rel="noopener"';
 
 const links = `<a href="${person.resume}" ${out}>${t(site.resume)}</a>
@@ -76,7 +84,7 @@ function work(w: Work) {
           ${w.note ? `<p class="work__note">${t(w.note)}</p>` : ''}
         </div>
         <div class="stage">
-          ${me(w.id, 'work')}
+          ${guy(w.id)}
           ${w.drawn ? screen(w, 'en') + screen(w, 'zh') : screen(w)}
         </div>
       </div>

@@ -20,6 +20,8 @@ npm run build     # type-check, then dist/
 
 CypherLab and Mediconcen are not public, so their clips are drawn: `tools/capture/scenes/`, made-up data, one clip per language.
 
+The line figures: `tools/figures/` holds the sheets and `build.py`, which lines up their frames and writes `public/ui/me/` and `src/figures.ts`.
+
 To redo a recording: `python3 tools/capture/clips.py <id>` (Playwright, Chrome, ffmpeg), then `npm run assets` for the smaller cuts.
 
 Pushing to `main` deploys to GitHub Pages. `PRODUCT.md` holds what may and may not be shown.
